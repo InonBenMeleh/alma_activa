@@ -1,0 +1,86 @@
+.card {
+  display: grid;
+  gap: 14px;
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+.image {
+  object-fit: cover;
+  transition:
+    transform 0.7s var(--ease),
+    opacity 0.5s var(--ease);
+}
+
+.hoverImage {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .media:hover .image {
+    transform: scale(1.02);
+  }
+  .media:hover .hoverImage {
+    opacity: 1;
+  }
+}
+
+.chip {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border-radius: var(--pill);
+  background: rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meta {
+  display: grid;
+  gap: 6px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.name a::after {
+  content: "";
+}
+
+.price {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.category {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.colorName {
+  color: var(--ink-soft);
+}

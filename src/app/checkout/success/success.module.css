@@ -1,0 +1,40 @@
+.page {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.hero {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+
+.lede {
+  max-width: 46ch;
+  color: var(--ink-soft);
+}
+
+.order {
+  width: min(100%, 560px);
+  text-align: left;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
