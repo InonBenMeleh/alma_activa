@@ -1,9 +1,9 @@
-# VΛYO — activewear storefront
+# Alma Activa — activewear storefront
 
 A mobile-first, light and minimal online store for women's activewear, built with **Next.js 16 (App Router) + React 19**, **Stripe Checkout**, **Google sign-in** and **PostgreSQL**. Ready to deploy on **Vercel**.
 
 - **Home**: story-style hero of 10-second clips (swipe/tap to skip, auto-advances), then the full collection.
-- **3 products × 3 colors**: Wave Sports Bra, Flow High-Rise Leggings, Tide Biker Shorts in black, blue and white. Each has the wavy-circle logo printed on it.
+- **3 products × 3 colors**: Wave Sports Bra, Flow High-Rise Leggings, Tide Biker Shorts in black, blue and white. Each has the Alma Activa bird-on-a-branch mark printed on it.
 - **Product page**: color swatches (shareable `?color=blue` links), size picker, add to bag, details.
 - **Bag tab**: bottom tab bar on phones (Home · Shop · Bag · Account). The bag is saved on the device and synced across tabs.
 - **Checkout**: Stripe Checkout in ₪ (cards, Apple Pay, Google Pay, Link). Prices always come from the server.
@@ -41,7 +41,7 @@ Node 20.9+ is required.
 
 | Key | Where to get it |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Your site URL, e.g. `https://vayo.co.il` (`http://localhost:3000` locally) |
+| `NEXT_PUBLIC_SITE_URL` | Your site URL, e.g. `https://your-domain.com` (`http://localhost:3000` locally). Optional on Vercel — see below |
 | `DATABASE_URL` | Postgres connection string (Neon / Supabase / docker) |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | Same as the site URL |
@@ -73,11 +73,47 @@ How a payment flows: **Checkout** → a `pending` order + its items + a `pending
 
 ## Deploy to Vercel
 
-1. Push this repo to GitHub, then go to **vercel.com → Add New → Project → Import**.
-2. Storage → **Create Database → Neon**. Vercel adds `DATABASE_URL` for you. Then run `npm run db:push` once against it.
-3. Add the remaining environment variables, setting `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL` to your production domain, and deploy.
-4. Add the production Google redirect URI and the Stripe webhook endpoint (above).
-5. Optional: turn on **Analytics** and **Speed Insights** in the Vercel project. The packages are already installed.
+The project is ready for Vercel as it is: Next.js is auto-detected (`vercel.json` only pins the framework), Analytics and Speed Insights are already wired into the layout, and the site URL falls back to Vercel's own `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` when `NEXT_PUBLIC_SITE_URL` isn't set. The build needs no environment variables and never touches the database.
+
+### 1. Import the project
+
+Commit `package-lock.json`, push the repo to GitHub, then **vercel.com → Add New → Project → Import**. Leave the framework preset (Next.js) and build settings alone.
+
+Prefer the CLI? `npx vercel` links and creates a preview deployment, `npx vercel --prod` ships to production.
+
+### 2. Add a database
+
+**Storage → Create Database → Neon**, and connect it to the project. Vercel adds `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED`. Then create the tables once:
+
+```bash
+npx vercel link                  # if you haven't already
+npx vercel env pull .env.local   # copies the project's variables locally
+npm run db:push                  # drizzle-kit uses DATABASE_URL_UNPOOLED when it exists
+```
+
+Run `npm run db:push` again whenever `src/db/schema.ts` changes. It is deliberately not part of the build, so a preview deployment can never alter your data. By default previews share the database; the Neon integration can create a database branch per preview if you want them isolated.
+
+### 3. Environment variables
+
+**Settings → Environment Variables.** The keys are the ones in the table above.
+
+| Key | Production | Preview |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | required (`openssl rand -base64 32`) | required |
+| `STRIPE_SECRET_KEY` | live key (test key until you launch) | test key |
+| `STRIPE_WEBHOOK_SECRET` | from the production webhook endpoint (step 4) | not needed |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | required for Google sign-in | optional |
+| `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_URL` | your custom domain. Skip until you add one and the `*.vercel.app` URL is used | **leave unset**, so previews use their own URL for redirects and canonical links |
+
+`NEXT_PUBLIC_*` values are baked in at build time, so redeploy after changing them.
+
+### 4. After the first deploy
+
+1. **Stripe:** add the webhook endpoint `https://YOUR-DOMAIN/api/webhooks/stripe` (events listed above) and put its signing secret in `STRIPE_WEBHOOK_SECRET`, then redeploy. Preview deployments sit behind Vercel's Deployment Protection, so Stripe can't reach them; only set the webhook up for production.
+2. **Google:** add `https://YOUR-DOMAIN/api/auth/callback/google` as an authorized redirect URI. Preview URLs change on every deploy, so Google sign-in is for the production domain only.
+3. **Domain:** Settings → Domains. Then set `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL` to it and redeploy.
+4. **Region:** Settings → Functions → pick the region closest to your database, so queries stay fast.
+5. **Analytics / Speed Insights:** switch them on in the project. The packages are already installed.
 
 ## SEO: what's built in
 

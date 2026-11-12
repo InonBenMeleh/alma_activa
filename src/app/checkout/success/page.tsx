@@ -28,7 +28,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
     try {
       orderId = await syncCheckoutSession(sessionId, session.user.id);
     } catch (error) {
-      console.error("[vayo] Could not sync checkout session", error);
+      console.error("[alma-activa] Could not sync checkout session", error);
     }
   }
   const order = orderId ? await getOrderForCustomer(orderId, session.user.id) : null;

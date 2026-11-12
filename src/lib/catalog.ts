@@ -46,7 +46,7 @@ export const products: Product[] = [
     category: "Sports bras",
     tagline: "Medium support with a clean scoop neck and a soft, wide underband.",
     description:
-      "The Wave Sports Bra holds you without squeezing. A scoop neck, wide straps and a soft underband keep it comfortable from sunrise flows to strength sessions — with removable cups and the Vayo wave on the band.",
+      "The Wave Sports Bra holds you without squeezing. A scoop neck, wide straps and a soft underband keep it comfortable from sunrise flows to strength sessions — with removable cups and the Alma Activa bird on the band.",
     price: 16900,
     colors: allColors,
     sizes: SIZES,
@@ -61,7 +61,7 @@ export const products: Product[] = [
     category: "Leggings",
     tagline: "A sculpting high-rise waistband and a 7/8 length that hits right above the ankle.",
     description:
-      "Second-skin leggings with a wide high-rise waistband that stays put through every squat, stretch and stride. Squat-proof, sweat-wicking and finished with the Vayo wave on the hip.",
+      "Second-skin leggings with a wide high-rise waistband that stays put through every squat, stretch and stride. Squat-proof, sweat-wicking and finished with the Alma Activa bird on the hip.",
     price: 25900,
     colors: allColors,
     sizes: SIZES,
@@ -76,7 +76,7 @@ export const products: Product[] = [
     category: "Shorts",
     tagline: "An 8-inch biker short with the same high-rise hold as our leggings.",
     description:
-      "The Tide Biker Shorts are made for hot days and hard sessions. The high-rise waistband smooths and supports, the 20 cm inseam never rides up, and the Vayo wave sits just above the hem.",
+      "The Tide Biker Shorts are made for hot days and hard sessions. The high-rise waistband smooths and supports, the 20 cm inseam never rides up, and the Alma Activa bird sits just above the hem.",
     price: 19900,
     colors: allColors,
     sizes: SIZES,

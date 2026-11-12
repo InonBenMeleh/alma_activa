@@ -134,7 +134,7 @@ export function HeroStories({ clips, children }: Props) {
   }, [index, playing, failed, go, count]);
 
   return (
-    <section ref={rootRef} className={styles.hero} aria-label="Vayo in motion">
+    <section ref={rootRef} className={styles.hero} aria-label="Alma Activa in motion">
       <div className={styles.media} aria-hidden="true">
         <div className={styles.fallback} />
         {clips.map((clip, i) => (

@@ -67,9 +67,9 @@ export default function HomePage() {
       <section className={styles.story} aria-labelledby="story-title">
         <div className={`container ${styles.storyInner}`}>
           <Mark className={styles.storyMark} />
-          <p className="eyebrow">Why Vayo</p>
+          <p className="eyebrow">Why Alma Activa</p>
           <h2 id="story-title" className={styles.storyTitle}>
-            Activewear reduced to what matters — fabric that feels like nothing, lines that flatter, and a wave you&apos;ll
+            Activewear reduced to what matters — fabric that feels like nothing, lines that flatter, and a little bird you&apos;ll
             recognise.
           </h2>
           <Link href="/products/flow-leggings" className="btn btn-primary">

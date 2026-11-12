@@ -8,18 +8,18 @@ import * as schema from "./schema";
  * `prepare: false` keeps it compatible with transaction poolers (Neon / Supabase pooled URLs).
  * postgres.js connects lazily, so importing this module never opens a connection by itself.
  */
-const globalForDb = globalThis as unknown as { vayoSql?: ReturnType<typeof postgres> };
+const globalForDb = globalThis as unknown as { almaActivaSql?: ReturnType<typeof postgres> };
 
 function createClient() {
   const url = process.env.DATABASE_URL;
   if (!url && process.env.NODE_ENV !== "test") {
-    console.warn("[vayo] DATABASE_URL is not set — database calls will fail until it is configured.");
+    console.warn("[alma-activa] DATABASE_URL is not set — database calls will fail until it is configured.");
   }
-  return postgres(url ?? "postgres://localhost:5432/vayo", { prepare: false, max: 5 });
+  return postgres(url ?? "postgres://localhost:5432/alma_activa", { prepare: false, max: 5 });
 }
 
-const sql = globalForDb.vayoSql ?? createClient();
-if (process.env.NODE_ENV !== "production") globalForDb.vayoSql = sql;
+const sql = globalForDb.almaActivaSql ?? createClient();
+if (process.env.NODE_ENV !== "production") globalForDb.almaActivaSql = sql;
 
 export const db = drizzle(sql, { schema });
 export type Database = typeof db;

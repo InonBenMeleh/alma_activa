@@ -133,7 +133,7 @@ function Gallery({ product, color }: { product: Product; color: ColorId }) {
   const [active, setActive] = useState(0);
   const shots = [
     { src: productImage(product.slug, color), alt: `${product.name} in ${COLORS[color].name} — front` },
-    { src: productImage(product.slug, color, "detail"), alt: `${product.name} in ${COLORS[color].name} — Vayo wave logo detail` },
+    { src: productImage(product.slug, color, "detail"), alt: `${product.name} in ${COLORS[color].name} — Alma Activa bird logo detail` },
   ];
 
   const onScroll = () => {

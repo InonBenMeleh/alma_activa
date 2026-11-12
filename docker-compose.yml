@@ -4,13 +4,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: vayo
-      POSTGRES_PASSWORD: vayo
-      POSTGRES_DB: vayo
+      POSTGRES_USER: alma
+      POSTGRES_PASSWORD: alma
+      POSTGRES_DB: alma_activa
     ports:
       - "5432:5432"
     volumes:
-      - vayo-pg:/var/lib/postgresql/data
+      - alma-activa-pg:/var/lib/postgresql/data
 
 volumes:
-  vayo-pg:
+  alma-activa-pg:

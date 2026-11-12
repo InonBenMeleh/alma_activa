@@ -7,7 +7,7 @@ import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Vayo with Google to check out faster and track your orders.",
+  description: "Sign in to Alma Activa with Google to check out faster and track your orders.",
   alternates: { canonical: "/login" },
   robots: { index: false, follow: false },
 };

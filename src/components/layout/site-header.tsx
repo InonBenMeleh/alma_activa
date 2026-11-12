@@ -23,8 +23,8 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Link href="/" className={styles.logo} aria-label="Vayo home">
-          <Logotype className={styles.logotype} title="Vayo" />
+        <Link href="/" className={styles.logo} aria-label="Alma Activa home">
+          <Logotype className={styles.logotype} title="Alma Activa" />
         </Link>
 
         <div className={styles.actions}>

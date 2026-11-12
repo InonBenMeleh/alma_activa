@@ -57,7 +57,7 @@ export function AuthPanel({ next, googleEnabled, emailEnabled, initialError = nu
   return (
     <div className={styles.panel}>
       <Mark className={styles.mark} />
-      <h1 className={styles.title}>{mode === "signup" ? "Create your account" : "Sign in to Vayo"}</h1>
+      <h1 className={styles.title}>{mode === "signup" ? "Create your account" : "Sign in to Alma Activa"}</h1>
       <p className={styles.subtitle}>Check out faster and keep every order in one place.</p>
 
       {error ? (
@@ -108,7 +108,7 @@ export function AuthPanel({ next, googleEnabled, emailEnabled, initialError = nu
               </button>
             </form>
             <p className={styles.switch}>
-              {mode === "signup" ? "Already have an account?" : "New to Vayo?"}{" "}
+              {mode === "signup" ? "Already have an account?" : "New to Alma Activa?"}{" "}
               <button type="button" onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>
                 {mode === "signup" ? "Sign in" : "Create an account"}
               </button>

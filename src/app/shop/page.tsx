@@ -6,13 +6,13 @@ import { breadcrumbJsonLd, itemListJsonLd, socialMetadata } from "@/lib/seo";
 
 const title = "Shop women's activewear — sports bra, leggings & biker shorts";
 const description =
-  "Shop the Vayo collection: the Wave sports bra, Flow high-rise leggings and Tide biker shorts, each in black, blue and white. Free shipping in Israel over ₪350.";
+  "Shop the Alma Activa collection: the Wave sports bra, Flow high-rise leggings and Tide biker shorts, each in black, blue and white. Free shipping in Israel over ₪350.";
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/shop" },
-  ...socialMetadata({ title: `${title} | Vayo`, description, path: "/shop" }),
+  ...socialMetadata({ title: `${title} | Alma Activa`, description, path: "/shop" }),
 };
 
 export default function ShopPage() {

@@ -152,7 +152,7 @@ export async function startCheckout(input: unknown): Promise<CheckoutResult> {
     if (!checkout.url) throw new Error("Stripe did not return a checkout URL");
     return { ok: true, url: checkout.url };
   } catch (error) {
-    console.error("[vayo] Stripe checkout failed:", error);
+    console.error("[alma-activa] Stripe checkout failed:", error);
     const message = error instanceof Error ? error.message : "Unknown error";
     await db.update(payments).set({ status: "failed", failureMessage: message }).where(eq(payments.id, payment.id));
     await db.update(orders).set({ status: "cancelled" }).where(eq(orders.id, order.id));

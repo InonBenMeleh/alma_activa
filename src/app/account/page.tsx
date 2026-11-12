@@ -18,7 +18,7 @@ export default async function AccountPage() {
 
   const { user } = session;
   const orders = await getOrdersForCustomer(user.id).catch((error: unknown) => {
-    console.error("[vayo] Could not load orders", error);
+    console.error("[alma-activa] Could not load orders", error);
     return null;
   });
   const initials = (user.name || user.email)

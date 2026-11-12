@@ -1,7 +1,7 @@
 export const siteConfig = {
-  name: "Vayo",
-  legalName: "Vayo Activewear",
-  title: "Vayo — Women's Activewear That Moves Like Water",
+  name: "Alma Activa",
+  legalName: "Alma Activa",
+  title: "Alma Activa — Women's Activewear That Moves Like Water",
   tagline: "Move like water.",
   description:
     "Minimal, second-skin women's activewear. The Wave sports bra, Flow high-rise leggings and Tide biker shorts in black, blue and white — free shipping in Israel over ₪350.",
@@ -14,14 +14,14 @@ export const siteConfig = {
     "yoga leggings",
     "gym wear",
     "athleisure",
-    "Vayo",
+    "Alma Activa",
   ],
   locale: "en_IL",
   language: "en",
   currency: "ILS",
   country: "IL",
   themeColor: "#FAFAF7",
-  email: "hello@vayo.example",
+  email: "hello@almaactiva.example",
 } as const;
 
 /** Absolute origin of the site, without a trailing slash. */

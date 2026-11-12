@@ -11,7 +11,7 @@ import { shippingFor } from "@/lib/money";
 export type CartItem = { slug: string; color: ColorId; size: Size; quantity: number };
 
 export const MAX_QUANTITY = 10;
-const STORAGE_KEY = "vayo.bag.v1";
+const STORAGE_KEY = "alma-activa.bag.v1";
 const EMPTY: CartItem[] = [];
 
 let items: CartItem[] = EMPTY;

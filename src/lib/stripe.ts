@@ -8,7 +8,7 @@ export function getStripe(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || key.endsWith("xxx")) return null;
   client ??= new Stripe(key, {
-    appInfo: { name: "Vayo Storefront", version: "0.1.0" },
+    appInfo: { name: "Alma Activa Storefront", version: "0.1.0" },
     maxNetworkRetries: 2,
   });
   return client;

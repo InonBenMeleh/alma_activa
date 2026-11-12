@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical: productUrl(product.slug) },
     ...socialMetadata({
-      title: `${title} | Vayo`,
+      title: `${title} | Alma Activa`,
       description,
       path: productUrl(product.slug),
       images: product.colors.map((c) => ({

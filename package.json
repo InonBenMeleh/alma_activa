@@ -1,8 +1,8 @@
 {
-  "name": "vayo",
+  "name": "alma-activa",
   "version": "0.1.0",
   "private": true,
-  "description": "Vayo — minimalist women's activewear storefront (Next.js, Stripe, Postgres).",
+  "description": "Alma Activa — minimalist women's activewear storefront (Next.js, Stripe, Postgres).",
   "engines": {
     "node": ">=20.9.0"
   },

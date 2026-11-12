@@ -1,5 +1,5 @@
 // Flat-lay product illustrations for the launch collection, drawn as SVG.
-// Every garment carries the Vayo wavy-circle mark, printed in a contrasting colour.
+// Every garment carries the Alma Activa bird-on-a-branch mark, printed in a contrasting colour.
 // Canvas: 800 × 1000 (4:5). Rendered to JPEG by scripts/generate-assets.mjs.
 
 import { markPath } from './geometry.mjs';

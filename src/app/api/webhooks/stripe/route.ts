@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const payload = await request.text(); // raw body — required for signature verification
     event = stripe.webhooks.constructEvent(payload, signature, secret);
   } catch (error) {
-    console.warn("[vayo] Rejected webhook with an invalid signature", error);
+    console.warn("[alma-activa] Rejected webhook with an invalid signature", error);
     return Response.json({ error: "Invalid signature" }, { status: 400 });
   }
 
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         break;
     }
   } catch (error) {
-    console.error(`[vayo] Failed to handle ${event.type}`, error);
+    console.error(`[alma-activa] Failed to handle ${event.type}`, error);
     return Response.json({ error: "Handler failed" }, { status: 500 }); // Stripe will retry
   }
 

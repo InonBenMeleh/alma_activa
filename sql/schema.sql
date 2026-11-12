@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- Vayo — PostgreSQL schema (mirrors src/db/schema.ts)
+-- Alma Activa — PostgreSQL schema (mirrors src/db/schema.ts)
 --
 -- Recommended: `npm run db:push` (Drizzle creates / updates everything for you).
 -- Alternative: paste this file into your database's SQL editor (Neon, Supabase…).

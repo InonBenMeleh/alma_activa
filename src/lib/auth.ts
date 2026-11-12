@@ -26,7 +26,7 @@ if (process.env.VERCEL_PROJECT_PRODUCTION_URL) trustedOrigins.push(`https://${pr
 const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
 export const auth = betterAuth({
-  appName: "Vayo",
+  appName: "Alma Activa",
   baseURL: process.env.BETTER_AUTH_URL ?? siteUrl,
   secret: process.env.BETTER_AUTH_SECRET ?? (isBuildPhase ? "build-phase-placeholder-secret-0000000000" : undefined),
   trustedOrigins,
