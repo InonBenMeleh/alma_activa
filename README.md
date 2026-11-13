@@ -3,7 +3,8 @@
 A mobile-first, light and minimal online store for women's activewear, built with **Next.js 16 (App Router) + React 19**, **Stripe Checkout**, **Google sign-in** and **PostgreSQL**. Ready to deploy on **Vercel**.
 
 - **Home**: story-style hero of 10-second clips (swipe/tap to skip, auto-advances), then the full collection.
-- **3 products × 3 colors**: Wave Sports Bra, Flow High-Rise Leggings, Tide Biker Shorts in black, blue and white. Each has the Alma Activa bird-on-a-branch mark printed on it.
+- **SS27 pieces (from the tech packs)**: Nest Bra Tank (tank with built-in bra, SS27-0007) and Soar Flare Leggings (SS27-0001), sizes S–L, in black, brown, green and stone blue, ₪250 each. Each has a size chart from its spec sheet and a looping product video.
+- **Launch pieces**: Wave Sports Bra, Flow High-Rise Leggings, Tide Biker Shorts in black, blue and white. Every garment has the Alma Activa bird-on-a-branch mark printed on it.
 - **Product page**: color swatches (shareable `?color=blue` links), size picker, add to bag, details.
 - **Bag tab**: bottom tab bar on phones (Home · Shop · Bag · Account). The bag is saved on the device and synced across tabs.
 - **Checkout**: Stripe Checkout in ₪ (cards, Apple Pay, Google Pay, Link). Prices always come from the server.
@@ -131,6 +132,7 @@ After launch, verify the domain in **Google Search Console**, submit `/sitemap.x
 | --- | --- |
 | Products, prices, copy, sizes | `src/lib/catalog.ts` |
 | Product images | `public/products/<slug>/<color>.jpg` (+ `-detail.jpg`). Swap in photos with the same names. |
+| Product videos | `public/products/<slug>/video.mp4` + `video.jpg` poster (set `hasVideo` in the catalog). |
 | Hero videos | `public/videos/hero-1.mp4 … hero-3.mp4` (see `public/videos/README.md`) |
 | Logo, favicons, share image, illustrations | `scripts/brand/*` → `npm run assets` |
 | Colors, spacing, radius | CSS variables at the top of `src/app/globals.css` |

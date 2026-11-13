@@ -27,6 +27,40 @@ export const PALETTES = {
     print: '#F5F5F1',
     outline: null,
   },
+  // Tech-pack colours for the SS27 range (Pantone 19-4201 / 19-0914 / 17-0112 / 16-4114).
+  brown: {
+    base: '#583D31',
+    deep: '#24160F',
+    glow: '#FFF4EC',
+    glowOpacity: 0.12,
+    shadeOpacity: 0.55,
+    seam: '#4A3228',
+    stitch: 'rgba(255,240,230,0.2)',
+    print: '#F2EDE6',
+    outline: null,
+  },
+  green: {
+    base: '#7E8872',
+    deep: '#3A4234',
+    glow: '#FBFFF4',
+    glowOpacity: 0.14,
+    shadeOpacity: 0.5,
+    seam: '#6D7762',
+    stitch: 'rgba(255,255,245,0.26)',
+    print: '#F5F5EE',
+    outline: null,
+  },
+  stone: {
+    base: '#809CA7',
+    deep: '#3D5560',
+    glow: '#FFFFFF',
+    glowOpacity: 0.16,
+    shadeOpacity: 0.48,
+    seam: '#6F8B96',
+    stitch: 'rgba(255,255,255,0.3)',
+    print: '#F7F8F6',
+    outline: null,
+  },
   white: {
     base: '#FBFBF8',
     deep: '#A9A8A0',
@@ -146,7 +180,128 @@ const sportsBra = {
   logo: { cx: 400, cy: 604, size: 42 },
 };
 
-export const GARMENTS = { leggings, 'biker-shorts': bikerShorts, 'sports-bra': sportsBra };
+// ---------------------------------------------------------------------------
+// SS27 range — outlines traced from the tech-pack production sketches (PDF points),
+// mapped onto the canvas with fromSketch().
+// ---------------------------------------------------------------------------
+
+/** Map every absolute coordinate pair of an M/C/L path from sketch space to the canvas. */
+function fromSketch(d, { x0, y0, k, X = 400, Y = 250 }) {
+  const nums = d.trim().split(/[\s,]+/);
+  const out = [];
+  let pair = [];
+  for (const tok of nums) {
+    if (/^[MCLZ]$/i.test(tok)) {
+      out.push(tok);
+      continue;
+    }
+    pair.push(Number(tok));
+    if (pair.length === 2) {
+      out.push(`${+(X + (pair[0] - x0) * k).toFixed(1)} ${+(Y + (pair[1] - y0) * k).toFixed(1)}`);
+      pair = [];
+    }
+  }
+  return out.join(' ').replace(/ ?Z ?M[^Z]*$/, ' Z');
+}
+
+// Tank top with built-in bra — SS27-0007. Fitted, cropped, curved hem with coverstitching,
+// higher back neck (its self-fabric facing shows inside the front scoop).
+const TANK_SKETCH = { x0: 293.36, y0: 156, k: 2.9 };
+const T = (d) => fromSketch(d, TANK_SKETCH);
+const tankBack =
+  'M 293.36 347.14 C 327.25 347.14 340.41 332.49 360.3 329.18 C 360.3 329.18 359.94 318.49 361.41 308.18 C 362.88 297.86 375.41 251.7 375.41 251.7 C 361.75 247.9 352.57 231.56 351.83 214.61 C 351.09 197.67 358.09 158.62 358.09 158.62 L 341.52 156.04 C 341.52 156.04 333.78 192.52 327.89 202.46 C 322 212.41 307.52 214.1 293.36 214.1 C 279.21 214.1 264.73 212.41 258.83 202.46 C 252.94 192.52 245.2 156.04 245.2 156.04 L 228.63 158.62 C 228.63 158.62 235.63 197.67 234.89 214.61 C 234.15 231.56 224.96 247.9 211.31 251.7 C 211.31 251.7 223.84 297.86 225.31 308.18 C 226.78 318.49 226.41 329.18 226.41 329.18 C 246.3 332.49 259.47 347.14 293.36 347.14 Z';
+const tankFront =
+  'M 293.36 347.14 C 327.25 347.14 340.41 332.49 360.3 329.18 C 360.3 329.18 359.94 318.49 361.41 308.18 C 362.88 297.86 375.41 251.7 375.41 251.7 C 361.75 247.9 352.57 231.56 351.83 214.61 C 351.09 197.67 358.09 158.62 358.09 158.62 L 341.52 156.04 C 341.52 156.04 333.78 205.77 327.89 215.72 C 322 225.66 307.52 227.36 293.36 227.36 C 279.21 227.36 264.73 225.66 258.83 215.72 C 252.94 205.77 245.2 156.04 245.2 156.04 L 228.63 158.62 C 228.63 158.62 235.63 197.67 234.89 214.61 C 234.15 231.56 224.96 247.9 211.31 251.7 C 211.31 251.7 223.84 297.86 225.31 308.18 C 226.78 318.49 226.41 329.18 226.41 329.18 C 246.3 332.49 259.47 347.14 293.36 347.14 Z';
+const hemCurve = (dy) =>
+  T(`M 226.41 ${323.39 + dy} C 246.3 ${326.7 + dy} 259.47 ${341.35 + dy} 293.36 ${341.35 + dy} C 327.25 ${341.35 + dy} 340.41 ${326.7 + dy} 360.3 ${323.39 + dy}`);
+
+const tank = {
+  bbox: { x: 163, y: 250, w: 476, h: 555 },
+  scale: 1,
+  sheen: 1.5, // shiny finish
+  under: T(tankBack),
+  underShade: T('M 258.83 203 C 264.73 213 279.21 214.6 293.36 214.6 C 307.52 214.6 322 213 327.89 203'),
+  outline: T(tankFront),
+  seams: [],
+  stitches: [hemCurve(0), hemCurve(-1.65)],
+  glow: [
+    { d: ellipse(...T('M 265 266').match(/[\d.]+/g).map(Number), 70, 56), fill: true, o: 0.16 },
+    { d: ellipse(...T('M 321.7 266').match(/[\d.]+/g).map(Number), 70, 56), fill: true, o: 0.16 },
+    { d: T('M 236 162 C 241 190 241 215 236 236'), w: 10, o: 0.5 },
+    { d: T('M 350.7 162 C 345.7 190 345.7 215 350.7 236'), w: 10, o: 0.5 },
+    { d: T('M 252 168 C 258 196 268 222 293.36 224.8 C 318.7 222 328.7 196 334.7 168'), w: 5, o: 0.55 },
+    // broad sheen across the shiny interlock
+    { d: T('M 246 236 C 258 270 268 300 276 340'), w: 46, o: 0.32 },
+    { d: T('M 334 250 C 330 280 326 310 322 340'), w: 20, o: 0.18 },
+  ],
+  shade: [
+    { d: T('M 236 305 C 260 309 326 309 350.7 305'), w: 7, o: 0.18 }, // built-in bra underband
+    { d: T('M 216 254 C 226 290 229 310 229 328'), w: 22, o: 0.42 },
+    { d: T('M 370.7 254 C 360.7 290 357.7 310 357.7 328'), w: 26, o: 0.48 },
+    { d: T('M 229 252 C 236 240 238 226 237 214'), w: 10, o: 0.4 },
+    { d: T('M 357.7 252 C 350.7 240 348.7 226 349.7 214'), w: 10, o: 0.4 },
+    { d: T('M 262 232 C 276 236 310 236 324.7 232'), w: 6, o: 0.2 },
+    { d: hemCurve(4.6), w: 9, o: 0.28 },
+  ],
+  logo: { ...Object.fromEntries(['cx', 'cy'].map((key, i) => [key, Number(T('M 323.5 252.5').match(/[\d.]+/g)[i])])), size: 50 },
+};
+
+// Flare leggings — SS27-0001. High-waisted, folded double-layer waistband with a flatlock
+// seam, seamless front and sides, flatlocked inseam, flared leg, laser-cut bonded hem.
+const FLARE_SKETCH = { x0: 189.09, y0: 125.57, k: 2.16, Y: 128 };
+const F = (d) => fromSketch(d, FLARE_SKETCH);
+const flareBack =
+  'M 236.96 327.18 C 236.96 327.18 238.43 308.04 238.81 288.91 C 239.2 269.77 246.67 189.75 245.97 167.35 C 245.28 144.95 236.96 125.57 236.96 125.57 L 141.21 125.57 C 141.21 125.57 132.89 144.95 132.2 167.35 C 131.5 189.75 138.98 269.77 139.36 288.91 C 139.75 308.04 141.21 327.18 141.21 327.18 L 132.16 502.54 C 132.16 502.54 138.12 508.8 159.34 508.8 C 180.56 508.8 183.35 503.58 183.35 503.58 C 183.35 503.58 179.17 341.79 179.17 322.66 C 179.17 303.52 181.26 218.97 189.09 218.97 C 196.92 218.97 199 303.52 199 322.66 C 199 341.79 194.82 503.58 194.82 503.58 C 194.82 503.58 197.61 508.8 218.83 508.8 C 240.06 508.8 246.01 502.54 246.01 502.54 Z';
+const flareFront =
+  'M 236.96 327.18 C 236.96 327.18 238.43 308.04 238.81 288.91 C 239.2 269.77 246.67 189.75 245.97 167.35 C 245.28 144.95 236.96 125.57 236.96 125.57 C 236.96 125.57 211.82 128.43 189.09 128.43 C 166.35 128.43 141.21 125.57 141.21 125.57 C 141.21 125.57 132.89 144.95 132.2 167.35 C 131.5 189.75 138.98 269.77 139.36 288.91 C 139.75 308.04 141.21 327.18 141.21 327.18 L 132.16 502.54 C 132.16 502.54 138.12 508.8 159.34 508.8 C 180.56 508.8 183.35 503.58 183.35 503.58 C 183.35 503.58 179.17 341.79 179.17 322.66 C 179.17 303.52 181.26 218.97 189.09 218.97 C 196.92 218.97 199 303.52 199 322.66 C 199 341.79 194.82 503.58 194.82 503.58 C 194.82 503.58 197.61 508.8 218.83 508.8 C 240.06 508.8 246.01 502.54 246.01 502.54 Z';
+const waistSeam = (dy = 0) => F(`M 133.6 ${153.4 + dy} C 152 ${155.4 + dy} 170 ${157.2 + dy} 189.09 ${157.4 + dy} C 208 ${157.2 + dy} 226 ${155.4 + dy} 244.5 ${153.4 + dy}`);
+
+const flareLeggings = {
+  bbox: { x: 271, y: 128, w: 249, h: 828 },
+  scale: 1,
+  sheen: 0.65, // matte finish
+  under: F(flareBack),
+  underShade: F('M 141.21 125.9 C 166.35 128.6 211.82 128.6 236.96 125.9'),
+  outline: F(flareFront),
+  seams: [waistSeam(0)],
+  stitches: [
+    waistSeam(-1.1),
+    waistSeam(1.1),
+    F('M 181.4 502.6 C 181.4 502.6 177.3 341.8 177.3 322.66 C 177.3 303.5 179.4 220.9 189.09 220.9 C 198.8 220.9 200.9 303.5 200.9 322.66 C 200.9 341.8 196.8 502.6 196.8 502.6'),
+    F('M 182.9 502.6 C 182.9 502.6 178.7 341.8 178.7 322.66 C 178.7 304 180.8 222.3 189.09 222.3 C 197.4 222.3 199.5 304 199.5 322.66 C 199.5 341.8 195.3 502.6 195.3 502.6'),
+  ],
+  glow: [
+    { d: F('M 137 132 C 160 136 218 136 241 132'), w: 7, o: 0.5 },
+    { d: F('M 160 175 C 156 240 158 300 159 340 C 160 400 158 460 158 500'), w: 16 },
+    { d: F('M 218 175 C 222 240 220 300 219 340 C 218 400 220 460 220 500'), w: 16 },
+    { d: F('M 146 352 Q 156 346 168 352'), w: 3, o: 0.7 },
+    { d: F('M 210 352 Q 222 346 232 352'), w: 3, o: 0.7 },
+    { d: F('M 150 452 C 148 470 146 486 145 500'), w: 4, o: 0.6 },
+    { d: F('M 228 452 C 230 470 232 486 233 500'), w: 4, o: 0.6 },
+  ],
+  shade: [
+    { d: waistSeam(2.6), w: 6, o: 0.4 },
+    { d: F('M 186.5 224 C 182 290 181 330 181 360 C 181 420 183 470 184 503'), w: 14, o: 0.55 },
+    { d: F('M 191.7 224 C 196 290 197 330 197 360 C 197 420 195 470 194 503'), w: 14, o: 0.55 },
+    { d: F('M 134.8 160 C 134 200 137 250 139.6 290 C 141 320 140 360 138.5 400 C 137 440 135 480 133.5 500'), w: 12, o: 0.42 },
+    { d: F('M 243.4 160 C 244 200 241 250 238.6 290 C 237 320 238 360 239.5 400 C 241 440 243 480 244.6 500'), w: 12, o: 0.42 },
+    { d: F('M 148 358 Q 157 353 168 358'), w: 2.5, o: 0.4 },
+    { d: F('M 210 358 Q 221 353 231 358'), w: 2.5, o: 0.4 },
+    { d: F('M 156 455 C 154 475 154 490 155 506'), w: 5, o: 0.3 },
+    { d: F('M 222 455 C 224 475 224 490 223 506'), w: 5, o: 0.3 },
+    { d: F('M 133 503.5 C 140 507.6 176 507.6 183 503.8'), w: 4, o: 0.35 },
+    { d: F('M 195 503.8 C 202 507.6 238 507.6 245 503.5'), w: 4, o: 0.35 },
+  ],
+  logo: { ...Object.fromEntries(['cx', 'cy'].map((key, i) => [key, Number(F('M 222.5 177').match(/[\d.]+/g)[i])])), size: 40 },
+};
+
+export const GARMENTS = {
+  leggings,
+  'biker-shorts': bikerShorts,
+  'sports-bra': sportsBra,
+  tank,
+  'flare-leggings': flareLeggings,
+};
 
 // ---------------------------------------------------------------------------
 
@@ -168,7 +323,8 @@ export function logoCanvasPosition(kind) {
   };
 }
 
-export function garmentSvg(kind, colorKey, { width = 800, height = 1000 } = {}) {
+/** `transparent: true` leaves out the studio backdrop (for compositing, e.g. product videos). */
+export function garmentSvg(kind, colorKey, { width = 800, height = 1000, transparent = false } = {}) {
   const g = GARMENTS[kind];
   const p = PALETTES[colorKey];
   if (!g || !p) throw new Error(`Unknown garment ${kind}/${colorKey}`);
@@ -187,6 +343,16 @@ export function garmentSvg(kind, colorKey, { width = 800, height = 1000 } = {}) 
   const logo = `<g transform="translate(${m.cx - m.size / 2} ${m.cy - m.size / 2}) scale(${m.size / 100})"><path d="${markPath({
     weight: 1.05,
   })}" fill="${p.print}" opacity="0.96"/></g>`;
+  const sheen = g.sheen ?? 1;
+  const silhouette = g.under ?? g.outline;
+  // The inside of the garment seen through an opening (e.g. a higher back neck or the
+  // inner back waistband): same fabric, in shadow.
+  const under = g.under
+    ? `<path d="${g.under}" fill="${p.base}"/><path d="${g.under}" fill="${p.deep}" opacity="${colorKey === 'white' ? 0.18 : 0.42}"/>` +
+      (g.underShade
+        ? `<clipPath id="under-${id}"><path d="${g.under}"/></clipPath><g clip-path="url(#under-${id})"><path d="${g.underShade}" fill="none" stroke="${p.deep}" stroke-width="12" stroke-linecap="round" opacity="0.35" filter="url(#soft-${id})"/></g>`
+        : '')
+    : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 800 1000">
   <defs>
@@ -201,17 +367,23 @@ export function garmentSvg(kind, colorKey, { width = 800, height = 1000 } = {}) 
     <clipPath id="clip-${id}"><path d="${g.outline}"/></clipPath>
     <filter id="soft-${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
     <filter id="drop-${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="knit-${id}" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85 0.55" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 ${colorKey === 'white' ? 0 : 1}  0 0 0 0 ${colorKey === 'white' ? 0 : 1}  0 0 0 0 ${colorKey === 'white' ? 0 : 1}  0 0 0 0.9 -0.36"/>
+    </filter>
   </defs>
-  <rect width="800" height="1000" fill="url(#bg-${id})"/>
+  ${transparent ? '' : `<rect width="800" height="1000" fill="url(#bg-${id})"/>`}
   <g transform="${transform}">
-    <path d="${g.outline}" fill="#2B2A26" opacity="0.22" transform="translate(0 16)" filter="url(#drop-${id})"/>
+    <path d="${silhouette}" fill="#2B2A26" opacity="0.22" transform="translate(0 16)" filter="url(#drop-${id})"/>
+    ${under}
     <path d="${g.outline}" fill="${p.base}"/>
     <g clip-path="url(#clip-${id})">
       <rect x="0" y="0" width="800" height="1000" fill="url(#fall-${id})"/>
       <g filter="url(#soft-${id})">
         ${strokes(g.shade, p.deep, p.shadeOpacity)}
-        ${strokes(g.glow, p.glow, p.glowOpacity)}
+        ${strokes(g.glow, p.glow, p.glowOpacity * sheen)}
       </g>
+      <rect x="0" y="0" width="800" height="1000" filter="url(#knit-${id})" opacity="${colorKey === 'white' ? 0.05 : 0.07}"/>
       ${g.seams.map((d) => `<path d="${d}" fill="none" stroke="${p.seam}" stroke-width="2.2" stroke-linecap="round"/>`).join('')}
       ${g.stitches
         .map((d) => `<path d="${d}" fill="none" stroke="${p.stitch}" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round"/>`)

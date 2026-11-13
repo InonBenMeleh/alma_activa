@@ -41,6 +41,14 @@
   object-fit: cover;
 }
 
+.slideVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .dots {
   position: absolute;
   left: 0;
@@ -226,4 +234,44 @@
   height: 6px;
   border-radius: 50%;
   background: var(--ink);
+}
+
+/* Size chart */
+.chartWrap {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+
+.chart {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart caption {
+  caption-side: bottom;
+  padding-top: 8px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.chart th,
+.chart td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.chart th[scope="row"],
+.chart thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.chart thead th {
+  font-weight: 600;
 }

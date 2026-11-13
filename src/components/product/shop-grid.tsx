@@ -24,11 +24,13 @@ export function ShopGrid({ products }: { products: Product[] }) {
       </div>
 
       <ul className={styles.grid}>
-        {products.map((product) => (
-          <li key={`${product.slug}-${color ?? "all"}`}>
-            <ProductCard product={product} initialColor={color ?? undefined} as="h2" />
-          </li>
-        ))}
+        {products
+          .filter((product) => !color || product.colors.some((c) => c.id === color))
+          .map((product) => (
+            <li key={`${product.slug}-${color ?? "all"}`}>
+              <ProductCard product={product} initialColor={color ?? undefined} as="h2" />
+            </li>
+          ))}
       </ul>
     </>
   );

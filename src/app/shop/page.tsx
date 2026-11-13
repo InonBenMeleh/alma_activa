@@ -6,7 +6,7 @@ import { breadcrumbJsonLd, itemListJsonLd, socialMetadata } from "@/lib/seo";
 
 const title = "Shop women's activewear — sports bra, leggings & biker shorts";
 const description =
-  "Shop the Alma Activa collection: the Wave sports bra, Flow high-rise leggings and Tide biker shorts, each in black, blue and white. Free shipping in Israel over ₪350.";
+  "Shop the Alma Activa collection: the new Nest Bra Tank and Soar Flare Leggings in black, brown, green and stone blue, plus the Wave sports bra, Flow high-rise leggings and Tide biker shorts. Free shipping in Israel over ₪350.";
 
 export const metadata: Metadata = {
   title,
@@ -25,7 +25,7 @@ export default function ShopPage() {
             The collection
           </h1>
           <p className="muted" style={{ marginTop: 12, maxWidth: "52ch" }}>
-            Second-skin essentials in three colors. Pick a color to see every piece in it.
+            Second-skin essentials, now with the SS27 pieces. Pick a color to see every piece that comes in it.
           </p>
         </div>
       </header>

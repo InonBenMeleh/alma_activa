@@ -9,15 +9,18 @@
 //   src/components/brand/paths.ts                               path data for the <Logo/> component
 //
 // Requires `sharp` (installed as a devDependency). Set SHARP_PATH to use a different build.
-// `node scripts/generate-assets.mjs --vector` writes only the SVG/TS outputs (no sharp needed).
+// `node scripts/generate-assets.mjs --vector` writes only the SVG/TS outputs (no sharp needed);
+// `--only=<slug>,<slug>` re-renders just those products.
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { logotype, markPath } from './brand/geometry.mjs';
-import { garmentSvg, logoCanvasPosition, PALETTES } from './brand/garments.mjs';
+import { garmentSvg, logoCanvasPosition } from './brand/garments.mjs';
 
 const VECTOR_ONLY = process.argv.includes('--vector');
+// `--only=slug-a,slug-b` renders just those products (and skips the brand assets).
+const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 const sharp = VECTOR_ONLY ? null : (await import(process.env.SHARP_PATH ?? 'sharp')).default;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = (...p) => path.join(root, ...p);
@@ -26,12 +29,15 @@ const INK = '#141414';
 const PAPER = '#F2F1EC';
 
 // Keep in sync with src/lib/catalog.ts
+const LAUNCH_COLORS = ['black', 'blue', 'white'];
+const SS27_COLORS = ['black', 'brown', 'green', 'stone'];
 const PRODUCTS = [
-  { slug: 'wave-sports-bra', kind: 'sports-bra' },
-  { slug: 'flow-leggings', kind: 'leggings' },
-  { slug: 'tide-biker-shorts', kind: 'biker-shorts' },
+  { slug: 'wave-sports-bra', kind: 'sports-bra', colors: LAUNCH_COLORS },
+  { slug: 'flow-leggings', kind: 'leggings', colors: LAUNCH_COLORS },
+  { slug: 'tide-biker-shorts', kind: 'biker-shorts', colors: LAUNCH_COLORS },
+  { slug: 'nest-bra-tank', kind: 'tank', colors: SS27_COLORS },
+  { slug: 'soar-flare-leggings', kind: 'flare-leggings', colors: SS27_COLORS },
 ];
-const COLORS = Object.keys(PALETTES); // black, blue, white
 
 async function writeJpeg(svg, file, { width, height, extract } = {}) {
   let img = sharp(Buffer.from(svg));
@@ -41,9 +47,9 @@ async function writeJpeg(svg, file, { width, height, extract } = {}) {
 }
 
 async function products() {
-  for (const { slug, kind } of PRODUCTS) {
+  for (const { slug, kind, colors } of PRODUCTS.filter((p) => !ONLY || ONLY.includes(p.slug))) {
     await mkdir(out('public/products', slug), { recursive: true });
-    for (const color of COLORS) {
+    for (const color of colors) {
       // Main shot 1200×1500
       await writeJpeg(garmentSvg(kind, color, { width: 1200, height: 1500 }), out('public/products', slug, `${color}.jpg`));
 
@@ -183,6 +189,6 @@ async function brand() {
   console.log('✓ brand assets');
 }
 
-await brand();
+if (!ONLY) await brand();
 if (!VECTOR_ONLY) await products();
 console.log('All assets generated.');

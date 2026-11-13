@@ -24,12 +24,19 @@ type ClipConfig = {
   id: string;
   file: string;
   label: string;
-  remote: string;
-  remotePoster: string;
-  source: string;
+  /** Fallback when the file isn't in /public/videos. Local-only clips are skipped without one. */
+  remote?: string;
+  remotePoster?: string;
+  source?: string;
 };
 
 export const HERO_CLIPS: ClipConfig[] = [
+  {
+    // Product film for the SS27 pieces, rendered from the tech-pack garments (public/videos/hero-new.mp4).
+    id: "ss27",
+    file: "hero-new",
+    label: "New — Nest Bra Tank & Soar Flare Leggings",
+  },
   {
     id: "flow",
     file: "hero-1",
@@ -59,15 +66,19 @@ export const HERO_CLIPS: ClipConfig[] = [
 const publicFile = (name: string) => existsSync(path.join(process.cwd(), "public", "videos", name));
 
 export function getHeroClips(): HeroClip[] {
-  return HERO_CLIPS.map((clip) => {
+  return HERO_CLIPS.flatMap((clip) => {
     const hasVideo = publicFile(`${clip.file}.mp4`);
     const hasPoster = publicFile(`${clip.file}.jpg`);
-    return {
-      id: clip.id,
-      label: clip.label,
-      source: clip.source,
-      src: hasVideo ? `/videos/${clip.file}.mp4` : clip.remote,
-      poster: hasPoster ? `/videos/${clip.file}.jpg` : clip.remotePoster,
-    };
+    const src = hasVideo ? `/videos/${clip.file}.mp4` : clip.remote;
+    if (!src) return [];
+    return [
+      {
+        id: clip.id,
+        label: clip.label,
+        source: clip.source,
+        src,
+        poster: hasPoster ? `/videos/${clip.file}.jpg` : clip.remotePoster,
+      },
+    ];
   });
 }

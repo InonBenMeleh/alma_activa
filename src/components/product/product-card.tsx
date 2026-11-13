@@ -17,7 +17,8 @@ type Props = {
 };
 
 export function ProductCard({ product, initialColor, as: Heading = "h3", sizes }: Props) {
-  const [color, setColor] = useState<ColorId>(initialColor ?? product.colors[0].id);
+  const offered = initialColor && product.colors.some((c) => c.id === initialColor) ? initialColor : undefined;
+  const [color, setColor] = useState<ColorId>(offered ?? product.colors[0].id);
   const href = productUrl(product.slug, color);
   const colorName = COLORS[color].name;
 
@@ -39,6 +40,7 @@ export function ProductCard({ product, initialColor, as: Heading = "h3", sizes }
           className={`${styles.image} ${styles.hoverImage}`}
           aria-hidden="true"
         />
+        {product.isNew ? <span className={styles.badge}>New</span> : null}
         <span className={styles.chip}>{product.colors.length} colors</span>
       </Link>
 

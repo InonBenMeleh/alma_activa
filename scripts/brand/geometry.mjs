@@ -64,7 +64,7 @@ const BIRD = [
   [31, 75], [22, 80], [15.5, 86], [11.5, 83.5], [17.5, 72], [27, 60], [33.5, 49], [40.5, 37],
   [48.5, 25.5], [57, 18.5], [66, 17], [74, 20.5],
 ];
-const WING = [[62.5, 43], [56, 38.5], [46, 42.5], [37.5, 52], [30.5, 63], [39.5, 60.5], [50.5, 55], [59.5, 50]];
+const WING = [[65, 44.5], [59.5, 38.5], [49.5, 41.5], [40.5, 50.5], [32.5, 61], [23.5, 72.5], [33.5, 68.5], [45.5, 62.5], [56.5, 56.5], [63, 51]];
 const LEAF = [[83, 66.5], [86.5, 59], [92, 54], [97, 52.5], [95.5, 58], [90.5, 64], [86, 67]];
 const BRANCH = [5, 80.5, 95, 66.5];
 
@@ -76,14 +76,14 @@ export const MARK_BOUNDS = { x: 1.4, y: 16.5, w: 97.2, h: 70.5 };
  * detail there. `scale`, `dx`, `dy` place it (box units → output units).
  * Unknown options are ignored so older call sites keep working.
  */
-export function markPath({ weight = 1, wing = weight < 1.25, scale = 1, dx = 0, dy = 0 } = {}) {
+export function markPath({ weight = 1, wing = weight < 1.45, scale = 1, dx = 0, dy = 0 } = {}) {
   const g = (weight - 1) * 5;
   const T = (pts) => pts.map(([x, y]) => [dx + x * scale, dy + y * scale]);
   const parts = [smoothClosed(T(offset(wind(BIRD), g)))];
   if (wing) {
     // A thin gap around the wing: an outward offset wound the other way punches a ring
     // out of the body, then the wing itself is filled back in.
-    parts.push(smoothClosed(T(wind(offset(wind(WING), 2.4), false))));
+    parts.push(smoothClosed(T(wind(offset(wind(WING), 3.4), false))));
     parts.push(smoothClosed(T(wind(WING))));
   }
   parts.push(smoothClosed(T(wind(capsulePoints(...BRANCH, 3.6 + g * 0.8)))));

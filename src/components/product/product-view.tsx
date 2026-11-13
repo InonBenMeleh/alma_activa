@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CheckIcon, ReturnIcon, TruckIcon } from "@/components/ui/icons";
 import { showToast } from "@/components/ui/toast";
 import { cartStore } from "@/lib/cart";
-import { COLORS, isColorId, productImage, type ColorId, type Product, type Size } from "@/lib/catalog";
+import { COLORS, isColorId, productImage, productVideo, type ColorId, type Product, type Size } from "@/lib/catalog";
 import { FREE_SHIPPING_THRESHOLD, formatPrice } from "@/lib/money";
 import { useUrlParam } from "@/lib/use-url-param";
 import { ColorSwatches } from "./color-swatches";
@@ -122,6 +122,36 @@ export function ProductView({ product }: { product: Product }) {
             <summary>Fit</summary>
             <p>{product.fit}</p>
           </details>
+          {product.sizeChart ? (
+            <details>
+              <summary>Size chart</summary>
+              <div className={styles.chartWrap}>
+                <table className={styles.chart}>
+                  <caption>Garment measurements in cm</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Measurement</th>
+                      {product.sizes.map((s) => (
+                        <th key={s} scope="col">
+                          {s}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {product.sizeChart.map((row) => (
+                      <tr key={row.label}>
+                        <th scope="row">{row.label}</th>
+                        {product.sizes.map((s) => (
+                          <td key={s}>{row.values[s] ?? "—"}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ) : null}
         </div>
       </div>
     </div>
@@ -135,6 +165,8 @@ function Gallery({ product, color }: { product: Product; color: ColorId }) {
     { src: productImage(product.slug, color), alt: `${product.name} in ${COLORS[color].name} — front` },
     { src: productImage(product.slug, color, "detail"), alt: `${product.name} in ${COLORS[color].name} — Alma Activa bird logo detail` },
   ];
+  const video = product.hasVideo ? productVideo(product.slug) : null;
+  const slides = shots.length + (video ? 1 : 0);
 
   const onScroll = () => {
     const el = track.current;
@@ -158,12 +190,51 @@ function Gallery({ product, color }: { product: Product; color: ColorId }) {
             />
           </div>
         ))}
+        {video ? (
+          <div className={styles.slide}>
+            <GalleryVideo src={video.src} poster={video.poster} label={`${product.name} in every colour`} />
+          </div>
+        ) : null}
       </div>
       <div className={styles.dots} aria-hidden="true">
-        {shots.map((shot, i) => (
-          <span key={shot.src} className={styles.dot} data-active={i === active || undefined} />
+        {Array.from({ length: slides }, (_, i) => (
+          <span key={i} className={styles.dot} data-active={i === active || undefined} />
         ))}
       </div>
     </div>
+  );
+}
+
+/** Muted looping product video. Plays only while visible, and not for people who prefer reduced motion. */
+function GalleryVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) video.play().catch(() => undefined);
+        else video.pause();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      className={styles.slideVideo}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={label}
+    />
   );
 }

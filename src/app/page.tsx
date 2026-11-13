@@ -33,7 +33,7 @@ export default function HomePage() {
     <>
       <HeroStories clips={clips}>
         <div className={heroCopy.copy}>
-          <p className={heroCopy.kicker}>The first collection · Black, Blue, White</p>
+          <p className={heroCopy.kicker}>New · Nest Bra Tank &amp; Soar Flare Leggings</p>
           <h1 className={heroCopy.title}>Move like water.</h1>
           <p className={heroCopy.lede}>Second-skin women&apos;s activewear made for flow, sweat and everything in between.</p>
           <div className={heroCopy.ctas}>
@@ -53,7 +53,7 @@ export default function HomePage() {
             <div>
               <p className="eyebrow">The collection</p>
               <h2 id="collection-title" className="section-title">
-                Three pieces. Three colors.
+                Five pieces, made to move.
               </h2>
             </div>
             <Link href="/shop" className={`link-arrow ${styles.headLink}`}>
@@ -72,8 +72,8 @@ export default function HomePage() {
             Activewear reduced to what matters — fabric that feels like nothing, lines that flatter, and a little bird you&apos;ll
             recognise.
           </h2>
-          <Link href="/products/flow-leggings" className="btn btn-primary">
-            Meet the Flow leggings
+          <Link href="/products/soar-flare-leggings" className="btn btn-primary">
+            Meet the Soar flares
           </Link>
         </div>
       </section>

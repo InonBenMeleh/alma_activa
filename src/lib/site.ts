@@ -4,13 +4,15 @@ export const siteConfig = {
   title: "Alma Activa — Women's Activewear That Moves Like Water",
   tagline: "Move like water.",
   description:
-    "Minimal, second-skin women's activewear. The Wave sports bra, Flow high-rise leggings and Tide biker shorts in black, blue and white — free shipping in Israel over ₪350.",
+    "Minimal, second-skin women's activewear. The new Nest Bra Tank and Soar Flare Leggings, plus the Wave sports bra, Flow high-rise leggings and Tide biker shorts — free shipping in Israel over ₪350.",
   keywords: [
     "women's activewear",
     "activewear Israel",
     "sports bra",
     "high-rise leggings",
     "biker shorts",
+    "flare leggings",
+    "tank top with built-in bra",
     "yoga leggings",
     "gym wear",
     "athleisure",
