@@ -168,7 +168,7 @@ export function CartView() {
           </p>
         ) : null}
 
-        <button type="button" className="btn btn-primary btn-block" onClick={checkout} disabled={pending || sessionLoading}>
+        <button type="button" className="btn btn-primary btn-block" onClick={checkout} disabled={pending || sessionLoading} data-needs-launch>
           {pending ? "Opening secure checkout…" : session ? "Checkout" : "Sign in to checkout"}
         </button>
         <p className={styles.secure}>

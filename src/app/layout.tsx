@@ -2,12 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { CartSync } from "@/components/cart/cart-sync";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ConstructionGate } from "@/components/ui/construction-gate";
 import { Toaster } from "@/components/ui/toast";
 import { socialMetadata } from "@/lib/seo";
-import { getSiteUrl, siteConfig } from "@/lib/site";
+import { UNDER_CONSTRUCTION, getSiteUrl, siteConfig } from "@/lib/site";
 import "./globals.css";
 
 const sans = Manrope({
@@ -59,6 +61,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteFooter />
         <MobileTabBar />
         <Toaster />
+        <CartSync />
+        {UNDER_CONSTRUCTION ? <ConstructionGate /> : null}
         <Analytics />
         <SpeedInsights />
       </body>

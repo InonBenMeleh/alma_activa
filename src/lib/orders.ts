@@ -1,12 +1,12 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db } from "@/db";
-import { orders, payments, type OrderStatus, type PaymentStatus, type ShippingAddress } from "@/db/schema";
+import { orders, type Order, type OrderStatus, type PaymentStatus, type ShippingAddress } from "@/db/schema";
 import { getStripe } from "@/lib/stripe";
 
 /**
- * Keeps our `orders` / `payments` rows in step with Stripe.
+ * Creates `orders` rows and keeps them in step with Stripe.
  * Called by the webhook (source of truth) and by the success page (instant feedback),
  * so every update here is idempotent and never moves a payment "backwards".
  */
@@ -30,6 +30,16 @@ const ORDER_STATUS_FOR: Record<PaymentStatus, OrderStatus> = {
   expired: "cancelled",
   refunded: "refunded",
 };
+
+/** Saves a pending order and gives it the next order number (#1001, #1002, …). */
+export async function createOrder(
+  values: Pick<Order, "customerId" | "items" | "subtotal" | "shipping" | "total">,
+): Promise<Order> {
+  // Numbered inside the INSERT itself, so two simultaneous checkouts can't get the same number.
+  const number = sql<number>`(select coalesce(max(number), 1000) + 1 from orders)`;
+  const [order] = await db.insert(orders).values({ ...values, number }).returning();
+  return order;
+}
 
 type Address = {
   line1?: string | null;
@@ -112,19 +122,11 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session, eve
   const orderId = session.metadata?.orderId ?? session.client_reference_id ?? null;
   if (!orderId) return null;
 
-  const [payment] = await db
-    .select()
-    .from(payments)
-    .where(
-      session.metadata?.paymentId
-        ? eq(payments.id, session.metadata.paymentId)
-        : eq(payments.stripeCheckoutSessionId, session.id),
-    )
-    .limit(1);
-  if (!payment || payment.orderId !== orderId) return null;
+  const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+  if (!order || (order.stripeCheckoutSessionId && order.stripeCheckoutSessionId !== session.id)) return null;
 
   const next = statusFromSession(session, eventType);
-  const status = STATUS_RANK[next] >= STATUS_RANK[payment.status] ? next : payment.status;
+  const status = STATUS_RANK[next] >= STATUS_RANK[order.paymentStatus] ? next : order.paymentStatus;
 
   // Load payment-method details once the customer has actually paid (or tried to).
   let method: ReturnType<typeof extractMethod> = null;
@@ -140,34 +142,27 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session, eve
 
   const shippingAddress = extractShipping(session);
 
-  await db.transaction(async (tx) => {
-    await tx
-      .update(payments)
-      .set({
-        status,
-        stripeCheckoutSessionId: session.id,
-        ...(method
-          ? {
-              stripePaymentIntentId: method.paymentIntentId,
-              method: method.method,
-              cardBrand: method.cardBrand,
-              cardLast4: method.cardLast4,
-              receiptUrl: method.receiptUrl,
-              failureMessage: status === "failed" ? method.failureMessage : null,
-            }
-          : {}),
-        ...(status === "succeeded" && !payment.paidAt ? { paidAt: new Date() } : {}),
-      })
-      .where(eq(payments.id, payment.id));
-
-    await tx
-      .update(orders)
-      .set({
-        status: ORDER_STATUS_FOR[status],
-        ...(shippingAddress ? { shippingAddress } : {}),
-      })
-      .where(and(eq(orders.id, orderId), eq(orders.customerId, payment.customerId)));
-  });
+  await db
+    .update(orders)
+    .set({
+      paymentStatus: status,
+      // Only follow real payment changes, so re-reading a paid session can't un-ship a fulfilled order.
+      ...(status !== order.paymentStatus ? { status: ORDER_STATUS_FOR[status] } : {}),
+      stripeCheckoutSessionId: session.id,
+      ...(shippingAddress ? { shippingAddress } : {}),
+      ...(method
+        ? {
+            stripePaymentIntentId: method.paymentIntentId,
+            paymentMethod: method.method,
+            cardBrand: method.cardBrand,
+            cardLast4: method.cardLast4,
+            receiptUrl: method.receiptUrl,
+            failureMessage: status === "failed" ? method.failureMessage : null,
+          }
+        : {}),
+      ...(status === "succeeded" && !order.paidAt ? { paidAt: new Date() } : {}),
+    })
+    .where(eq(orders.id, orderId));
 
   return orderId;
 }
@@ -183,37 +178,25 @@ export async function syncCheckoutSession(sessionId: string, customerId: string)
   return applyCheckoutSession(session);
 }
 
-/** Marks a payment (and its order, when fully refunded) as refunded. */
+/** Marks an order as refunded once its payment has been fully refunded. */
 export async function applyRefund(paymentIntentId: string, fullyRefunded: boolean) {
-  const [payment] = await db.select().from(payments).where(eq(payments.stripePaymentIntentId, paymentIntentId)).limit(1);
-  if (!payment || !fullyRefunded) return;
-  await db.transaction(async (tx) => {
-    await tx.update(payments).set({ status: "refunded" }).where(eq(payments.id, payment.id));
-    await tx.update(orders).set({ status: "refunded" }).where(eq(orders.id, payment.orderId));
-  });
+  if (!fullyRefunded) return;
+  await db
+    .update(orders)
+    .set({ status: "refunded", paymentStatus: "refunded" })
+    .where(eq(orders.stripePaymentIntentId, paymentIntentId));
 }
 
-/** A customer's order history, newest first, with items and payment attempts. */
-export async function getOrdersForCustomer(customerId: string) {
-  return db.query.orders.findMany({
-    where: eq(orders.customerId, customerId),
-    orderBy: [desc(orders.createdAt)],
-    with: {
-      items: true,
-      payments: { orderBy: [desc(payments.createdAt)] },
-    },
-    limit: 50,
-  });
+/** A customer's order history, newest first. */
+export async function getOrdersForCustomer(customerId: string): Promise<Order[]> {
+  return db.select().from(orders).where(eq(orders.customerId, customerId)).orderBy(desc(orders.number)).limit(50);
 }
 
-export async function getOrderForCustomer(orderId: string, customerId: string) {
-  return db.query.orders.findFirst({
-    where: and(eq(orders.id, orderId), eq(orders.customerId, customerId)),
-    with: {
-      items: true,
-      payments: { orderBy: [desc(payments.createdAt)] },
-    },
-  });
+export async function getOrderForCustomer(orderId: string, customerId: string): Promise<Order | null> {
+  const [order] = await db
+    .select()
+    .from(orders)
+    .where(and(eq(orders.id, orderId), eq(orders.customerId, customerId)))
+    .limit(1);
+  return order ?? null;
 }
-
-export type OrderWithDetails = NonNullable<Awaited<ReturnType<typeof getOrderForCustomer>>>;

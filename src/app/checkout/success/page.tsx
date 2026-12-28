@@ -32,7 +32,7 @@ export default async function CheckoutSuccessPage({ searchParams }: PageProps) {
     }
   }
   const order = orderId ? await getOrderForCustomer(orderId, session.user.id) : null;
-  const paid = order?.payments[0]?.status === "succeeded";
+  const paid = order?.paymentStatus === "succeeded";
   const firstName = session.user.name?.split(" ")[0];
 
   return (

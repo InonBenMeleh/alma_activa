@@ -1,3 +1,9 @@
+/**
+ * While true, adding to the bag, checking out and signing in only show an
+ * "under construction" message. Set to false (and redeploy) to open the shop.
+ */
+export const UNDER_CONSTRUCTION: boolean = true;
+
 export const siteConfig = {
   name: "Alma Activa",
   legalName: "Alma Activa",

@@ -1,58 +1,44 @@
 /**
- * Database schema (PostgreSQL, Drizzle ORM).
+ * Database schema (Cloudflare D1 / SQLite, Drizzle ORM). Four tables:
  *
- *   customers ──< orders ──< order_items
- *        │           │
- *        └──< payments >──┘
+ *   customers ──< accounts   how they sign in (Google or password)
+ *        ├─────── carts      their current bag
+ *        └──────< orders     what they bought + how they paid
  *
- * `customers`, `sessions`, `accounts` and `verifications` are the Better Auth tables
- * (Google sign-in creates the customer row). JS property names must stay camelCase —
- * Better Auth maps its fields to them — while the SQL columns are snake_case.
+ * `customers` and `accounts` are used by Better Auth: keep their JS property names
+ * camelCase, and keep every `accounts` column (it writes to all of them).
+ * There is no sessions table — see src/lib/auth.ts.
  *
  * Money is stored as integers in minor units (agorot): ₪189.00 → 18900.
+ * Dates are stored as unix seconds.
  */
-import { relations } from "drizzle-orm";
-import { boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { CartLine } from "@/lib/cart-schema";
 
-const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const createdAt = () => integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`);
 const updatedAt = () =>
-  timestamp("updated_at", { withTimezone: true })
+  integer("updated_at", { mode: "timestamp" })
     .notNull()
-    .defaultNow()
+    .default(sql`(unixepoch())`)
     .$onUpdate(() => new Date());
 
 // ─── Customers (Better Auth "user" model) ────────────────────────────────────
 
-export const customers = pgTable("customers", {
+export const customers = sqliteTable("customers", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").notNull().default(false),
+  emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
-  phone: text("phone"),
   stripeCustomerId: text("stripe_customer_id").unique(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
 
-export const sessions = pgTable(
-  "sessions",
-  {
-    id: text("id").primaryKey(),
-    token: text("token").notNull().unique(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    ipAddress: text("ip_address"),
-    userAgent: text("user_agent"),
-    userId: text("user_id")
-      .notNull()
-      .references(() => customers.id, { onDelete: "cascade" }),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (t) => [index("sessions_user_id_idx").on(t.userId)],
-);
+// ─── Login (Better Auth "account" model) ─────────────────────────────────────
 
-export const accounts = pgTable(
+export const accounts = sqliteTable(
   "accounts",
   {
     id: text("id").primaryKey(),
@@ -64,8 +50,8 @@ export const accounts = pgTable(
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    accessTokenExpiresAt: integer("access_token_expires_at", { mode: "timestamp" }),
+    refreshTokenExpiresAt: integer("refresh_token_expires_at", { mode: "timestamp" }),
     scope: text("scope"),
     password: text("password"), // hashed; only for email + password accounts
     createdAt: createdAt(),
@@ -74,22 +60,40 @@ export const accounts = pgTable(
   (t) => [index("accounts_user_id_idx").on(t.userId)],
 );
 
-export const verifications = pgTable(
-  "verifications",
-  {
-    id: text("id").primaryKey(),
-    identifier: text("identifier").notNull(),
-    value: text("value").notNull(),
-    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (t) => [index("verifications_identifier_idx").on(t.identifier)],
-);
+// ─── Cart ────────────────────────────────────────────────────────────────────
+
+/** One row per customer; the whole bag is replaced on every save (one row written). */
+export const carts = sqliteTable("carts", {
+  customerId: text("customer_id")
+    .primaryKey()
+    .references(() => customers.id, { onDelete: "cascade" }),
+  items: text("items", { mode: "json" }).$type<CartLine[]>().notNull(),
+  updatedAt: updatedAt(),
+});
 
 // ─── Orders ──────────────────────────────────────────────────────────────────
 
-export const orderStatus = pgEnum("order_status", ["pending", "paid", "fulfilled", "cancelled", "refunded"]);
+export type OrderStatus = "pending" | "paid" | "fulfilled" | "cancelled" | "refunded";
+
+export type PaymentStatus =
+  | "pending" // checkout created, customer hasn't paid yet
+  | "processing" // async method (e.g. bank debit) still clearing
+  | "succeeded"
+  | "failed"
+  | "cancelled"
+  | "expired" // checkout session timed out
+  | "refunded";
+
+/** A bag line captured when the order was placed (price frozen at that moment). */
+export type OrderItem = {
+  productSlug: string;
+  productName: string;
+  color: string;
+  size: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+};
 
 export type ShippingAddress = {
   name: string | null;
@@ -101,122 +105,38 @@ export type ShippingAddress = {
   country: string | null;
 };
 
-export const orders = pgTable(
+export const orders = sqliteTable(
   "orders",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     /** Human-friendly order number shown to customers (#1001, #1002, …). */
-    number: integer("number").generatedAlwaysAsIdentity({ startWith: 1001 }),
+    number: integer("number").notNull().unique(),
     customerId: text("customer_id")
       .notNull()
       .references(() => customers.id, { onDelete: "restrict" }),
-    status: orderStatus("status").notNull().default("pending"),
-    currency: text("currency").notNull().default("ils"),
+    status: text("status").$type<OrderStatus>().notNull().default("pending"),
+    items: text("items", { mode: "json" }).$type<OrderItem[]>().notNull(),
     subtotal: integer("subtotal").notNull(),
     shipping: integer("shipping").notNull().default(0),
     total: integer("total").notNull(),
-    shippingAddress: jsonb("shipping_address").$type<ShippingAddress>(),
-    createdAt: createdAt(),
-    updatedAt: updatedAt(),
-  },
-  (t) => [index("orders_customer_id_idx").on(t.customerId), index("orders_created_at_idx").on(t.createdAt)],
-);
+    shippingAddress: text("shipping_address", { mode: "json" }).$type<ShippingAddress>(),
 
-/** The shopping-cart lines captured when the order was placed (prices frozen at that moment). */
-export const orderItems = pgTable(
-  "order_items",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    orderId: uuid("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    productSlug: text("product_slug").notNull(),
-    productName: text("product_name").notNull(),
-    color: text("color").notNull(),
-    size: text("size").notNull(),
-    unitPrice: integer("unit_price").notNull(),
-    quantity: integer("quantity").notNull(),
-    lineTotal: integer("line_total").notNull(),
-  },
-  (t) => [index("order_items_order_id_idx").on(t.orderId)],
-);
-
-// ─── Payments ────────────────────────────────────────────────────────────────
-
-export const paymentStatus = pgEnum("payment_status", [
-  "pending", // checkout created, customer hasn't paid yet
-  "processing", // async method (e.g. bank debit) still clearing
-  "succeeded",
-  "failed",
-  "cancelled",
-  "expired", // checkout session timed out
-  "refunded",
-]);
-
-export const payments = pgTable(
-  "payments",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    customerId: text("customer_id")
-      .notNull()
-      .references(() => customers.id, { onDelete: "restrict" }),
-    orderId: uuid("order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    provider: text("provider").notNull().default("stripe"),
-    status: paymentStatus("status").notNull().default("pending"),
+    paymentStatus: text("payment_status").$type<PaymentStatus>().notNull().default("pending"),
     /** How the customer paid: card, apple_pay, google_pay, link, paypal, … */
-    method: text("method"),
+    paymentMethod: text("payment_method"),
     cardBrand: text("card_brand"),
     cardLast4: text("card_last4"),
-    amount: integer("amount").notNull(),
-    currency: text("currency").notNull().default("ils"),
-    stripeCheckoutSessionId: text("stripe_checkout_session_id").unique(),
+    stripeCheckoutSessionId: text("stripe_checkout_session_id"),
     stripePaymentIntentId: text("stripe_payment_intent_id").unique(),
     receiptUrl: text("receipt_url"),
     failureMessage: text("failure_message"),
-    paidAt: timestamp("paid_at", { withTimezone: true }),
+    paidAt: integer("paid_at", { mode: "timestamp" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("payments_customer_id_idx").on(t.customerId), index("payments_order_id_idx").on(t.orderId)],
+  (t) => [index("orders_customer_id_idx").on(t.customerId)],
 );
 
-// ─── Relations (for db.query.* with nested `with`) ───────────────────────────
-
-export const customersRelations = relations(customers, ({ many }) => ({
-  orders: many(orders),
-  payments: many(payments),
-  sessions: many(sessions),
-  accounts: many(accounts),
-}));
-
-export const sessionsRelations = relations(sessions, ({ one }) => ({
-  customer: one(customers, { fields: [sessions.userId], references: [customers.id] }),
-}));
-
-export const accountsRelations = relations(accounts, ({ one }) => ({
-  customer: one(customers, { fields: [accounts.userId], references: [customers.id] }),
-}));
-
-export const ordersRelations = relations(orders, ({ one, many }) => ({
-  customer: one(customers, { fields: [orders.customerId], references: [customers.id] }),
-  items: many(orderItems),
-  payments: many(payments),
-}));
-
-export const orderItemsRelations = relations(orderItems, ({ one }) => ({
-  order: one(orders, { fields: [orderItems.orderId], references: [orders.id] }),
-}));
-
-export const paymentsRelations = relations(payments, ({ one }) => ({
-  customer: one(customers, { fields: [payments.customerId], references: [customers.id] }),
-  order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
-}));
-
-export type Customer = typeof customers.$inferSelect;
 export type Order = typeof orders.$inferSelect;
-export type OrderItem = typeof orderItems.$inferSelect;
-export type Payment = typeof payments.$inferSelect;
-export type OrderStatus = (typeof orderStatus.enumValues)[number];
-export type PaymentStatus = (typeof paymentStatus.enumValues)[number];

@@ -81,7 +81,7 @@ export function ProductView({ product }: { product: Product }) {
           ) : null}
         </div>
 
-        <button type="button" className={`btn btn-primary btn-block ${styles.add}`} onClick={addToBag}>
+        <button type="button" className={`btn btn-primary btn-block ${styles.add}`} onClick={addToBag} data-needs-launch>
           {justAdded ? (
             <>
               <CheckIcon size={18} /> Added to bag

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { forgetCart, saveCart } from "@/lib/cart";
 
 export function SignOutButton({ className }: { className?: string }) {
   const router = useRouter();
@@ -14,7 +15,13 @@ export function SignOutButton({ className }: { className?: string }) {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
-        await authClient.signOut();
+        await saveCart();
+        const { error } = await authClient.signOut();
+        if (error) {
+          setBusy(false);
+          return;
+        }
+        forgetCart();
         router.replace("/");
         router.refresh();
       }}

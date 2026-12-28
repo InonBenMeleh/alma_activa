@@ -67,7 +67,7 @@ export function AuthPanel({ next, googleEnabled, emailEnabled, initialError = nu
       ) : null}
 
       {googleEnabled ? (
-        <button type="button" className={`btn btn-primary btn-block ${styles.google}`} onClick={continueWithGoogle} disabled={busy !== null}>
+        <button type="button" className={`btn btn-primary btn-block ${styles.google}`} onClick={continueWithGoogle} disabled={busy !== null} data-needs-launch>
           {busy === "google" ? "Redirecting to Google…" : "Continue with Google"}
         </button>
       ) : (
@@ -103,7 +103,7 @@ export function AuthPanel({ next, googleEnabled, emailEnabled, initialError = nu
                   placeholder="At least 8 characters"
                 />
               </label>
-              <button type="submit" className="btn btn-outline btn-block" disabled={busy !== null}>
+              <button type="submit" className="btn btn-outline btn-block" disabled={busy !== null} data-needs-launch>
                 {busy === "email" ? "One moment…" : mode === "signup" ? "Create account" : "Sign in with email"}
               </button>
             </form>

@@ -1,0 +1,31 @@
+.dialog {
+  width: min(calc(100% - 2 * var(--gutter)), 400px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.dialog::backdrop {
+  background: rgb(20 20 20 / 0.45);
+}
+
+.body {
+  display: grid;
+  gap: 14px;
+  padding: 28px 24px 24px;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.body p {
+  margin: 0 0 6px;
+}

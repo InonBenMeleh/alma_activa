@@ -2,26 +2,15 @@
 
 import { eq } from "drizzle-orm";
 import type Stripe from "stripe";
-import { z } from "zod";
 import { db } from "@/db";
-import { customers, orderItems, orders, payments } from "@/db/schema";
-import { COLORS, COLOR_IDS, SIZES, getProduct, productImage } from "@/lib/catalog";
+import { customers, orders } from "@/db/schema";
+import { checkoutCartSchema } from "@/lib/cart-schema";
+import { COLORS, getProduct, productImage, type ColorId, type Size } from "@/lib/catalog";
 import { shippingFor } from "@/lib/money";
+import { createOrder } from "@/lib/orders";
 import { getSession } from "@/lib/session";
-import { absoluteUrl, getSiteUrl } from "@/lib/site";
+import { UNDER_CONSTRUCTION, absoluteUrl, getSiteUrl } from "@/lib/site";
 import { getStripe } from "@/lib/stripe";
-
-const cartSchema = z
-  .array(
-    z.object({
-      slug: z.string().min(1).max(80),
-      color: z.enum(COLOR_IDS),
-      size: z.enum(SIZES),
-      quantity: z.number().int().min(1).max(10),
-    }),
-  )
-  .min(1)
-  .max(30);
 
 export type CheckoutResult =
   | { ok: true; url: string }
@@ -30,22 +19,24 @@ export type CheckoutResult =
 type Line = {
   slug: string;
   name: string;
-  color: (typeof COLOR_IDS)[number];
-  size: (typeof SIZES)[number];
+  color: ColorId;
+  size: Size;
   unitPrice: number;
   quantity: number;
 };
 
 /**
- * Creates a pending order (with the bag's lines) + a pending payment row, then a
- * Stripe Checkout Session priced from the server-side catalog. The webhook later
- * marks the payment as succeeded/failed and records how the customer paid.
+ * Creates a pending order (with the bag's lines), then a Stripe Checkout Session priced
+ * from the server-side catalog. The webhook later marks the order as paid/failed and
+ * records how the customer paid.
  */
 export async function startCheckout(input: unknown): Promise<CheckoutResult> {
+  if (UNDER_CONSTRUCTION) return { ok: false, reason: "config", message: "This site is still under construction." };
+
   const session = await getSession();
   if (!session) return { ok: false, reason: "auth", message: "Please sign in to check out." };
 
-  const parsed = cartSchema.safeParse(input);
+  const parsed = checkoutCartSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: "invalid", message: "Your bag contains an item we couldn't read." };
 
   // Re-price every line from the catalog and merge duplicates.
@@ -78,29 +69,21 @@ export async function startCheckout(input: unknown): Promise<CheckoutResult> {
 
   const customerId = session.user.id;
 
-  // 1) Save the order, its lines and a pending payment in one transaction.
-  const { order, payment } = await db.transaction(async (tx) => {
-    const [order] = await tx
-      .insert(orders)
-      .values({ customerId, status: "pending", currency: "ils", subtotal, shipping, total })
-      .returning();
-    await tx.insert(orderItems).values(
-      items.map((l) => ({
-        orderId: order.id,
-        productSlug: l.slug,
-        productName: l.name,
-        color: l.color,
-        size: l.size,
-        unitPrice: l.unitPrice,
-        quantity: l.quantity,
-        lineTotal: l.unitPrice * l.quantity,
-      })),
-    );
-    const [payment] = await tx
-      .insert(payments)
-      .values({ customerId, orderId: order.id, provider: "stripe", status: "pending", amount: total, currency: "ils" })
-      .returning();
-    return { order, payment };
+  // Save the pending order first, so Stripe can refer back to it.
+  const order = await createOrder({
+    customerId,
+    items: items.map((l) => ({
+      productSlug: l.slug,
+      productName: l.name,
+      color: l.color,
+      size: l.size,
+      unitPrice: l.unitPrice,
+      quantity: l.quantity,
+      lineTotal: l.unitPrice * l.quantity,
+    })),
+    subtotal,
+    shipping,
+    total,
   });
 
   try {
@@ -140,22 +123,24 @@ export async function startCheckout(input: unknown): Promise<CheckoutResult> {
       ],
       phone_number_collection: { enabled: true },
       customer_update: { address: "auto", shipping: "auto", name: "auto" },
-      metadata: { orderId: order.id, paymentId: payment.id, customerId },
-      payment_intent_data: { metadata: { orderId: order.id, paymentId: payment.id, customerId } },
+      metadata: { orderId: order.id, customerId },
+      payment_intent_data: { metadata: { orderId: order.id, customerId } },
       success_url: `${getSiteUrl()}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${getSiteUrl()}/cart?checkout=cancelled`,
     };
 
-    const checkout = await stripe.checkout.sessions.create(params, { idempotencyKey: `checkout_${payment.id}` });
-    await db.update(payments).set({ stripeCheckoutSessionId: checkout.id }).where(eq(payments.id, payment.id));
+    const checkout = await stripe.checkout.sessions.create(params, { idempotencyKey: `checkout_${order.id}` });
+    await db.update(orders).set({ stripeCheckoutSessionId: checkout.id }).where(eq(orders.id, order.id));
 
     if (!checkout.url) throw new Error("Stripe did not return a checkout URL");
     return { ok: true, url: checkout.url };
   } catch (error) {
     console.error("[alma-activa] Stripe checkout failed:", error);
     const message = error instanceof Error ? error.message : "Unknown error";
-    await db.update(payments).set({ status: "failed", failureMessage: message }).where(eq(payments.id, payment.id));
-    await db.update(orders).set({ status: "cancelled" }).where(eq(orders.id, order.id));
+    await db
+      .update(orders)
+      .set({ status: "cancelled", paymentStatus: "failed", failureMessage: message })
+      .where(eq(orders.id, order.id));
     return { ok: false, reason: "stripe", message: "We couldn't start the payment. Please try again in a moment." };
   }
 }
