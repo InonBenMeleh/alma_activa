@@ -27,7 +27,7 @@ export function ProductCard({ product, initialColor, as: Heading = "h3", sizes }
       <Link href={href} className={styles.media} aria-label={`${product.name} — ${colorName}`}>
         <Image
           src={productImage(product.slug, color)}
-          alt={`${product.name} in ${colorName}, flat lay with the Alma Activa bird logo`}
+          alt={`${product.name} in ${colorName}, flat lay with the Alma Activa logo`}
           fill
           sizes={sizes ?? "(min-width: 720px) 31vw, 100vw"}
           className={styles.image}

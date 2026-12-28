@@ -1,12 +1,11 @@
 # Hero videos
 
-The home page hero plays short clips as "stories" — each runs for 10 seconds, then the next starts.
+The home page hero plays short clips as "stories": each runs for up to 10 seconds, then the next starts.
 
-- `hero-new.mp4` (+ `hero-new.jpg`) is the SS27 product film: the Nest Bra Tank over the Soar Flare Leggings,
-  cycling through black, brown, green and stone blue. It plays first and has no remote fallback.
+- `hero-lunge.mp4` (+ `.jpg`): dumbbell lunges in a studio. Mixkit footage with the logo and studio background added.
+- `hero-jog.mp4` (+ `.jpg`): a jog in a long jacket and leggings. Coverr footage, cropped and graded.
+- `npm run videos:download` saves the other two clips here (`hero-2.mp4`, `hero-3.mp4` + `.jpg` posters).
+  Without them, the site streams those from Mixkit's CDN.
 
-- `npm run videos:download` saves the mock clips here (`hero-1.mp4` … `hero-3.mp4` + `.jpg` posters).
-- Or drop in your own footage with the same names. Tips: 9:16 or 4:5 framing works best on phones,
-  keep each clip ≈10 s, no audio, 720p, H.264 with `-movflags +faststart`, under ~4 MB.
-- Files placed here are picked up automatically at build time (see `src/lib/hero.ts`).
-  Without them, the site streams the mock clips from Mixkit's CDN.
+To use your own footage, replace a file and keep its name. Keep her near the centre so phones show her, about
+10 s, no audio, H.264 with `-movflags +faststart`, under ~4 MB. Labels and sources are in `src/lib/hero.ts`.

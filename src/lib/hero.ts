@@ -5,10 +5,9 @@ import path from "node:path";
 /**
  * Hero "story" clips — each plays for up to 10 seconds, then the next one starts.
  *
- * Mock footage: free Mixkit clips (Mixkit Stock Video Free License — commercial use OK).
- * Run `npm run videos:download` to self-host them in /public/videos, or drop your own
- * 10-second MP4s there as hero-1.mp4, hero-2.mp4, hero-3.mp4 (+ optional hero-N.jpg posters).
- * Local files are picked up automatically at build time.
+ * Mock footage: free Mixkit and Coverr clips (both licences allow commercial use).
+ * Clips without a `remote` are committed to /public/videos (MP4 + JPG poster) and always used.
+ * For the others, `npm run videos:download` saves local copies, used when the files are found.
  */
 
 export type HeroClip = {
@@ -16,7 +15,7 @@ export type HeroClip = {
   src: string;
   poster?: string;
   label: string;
-  /** Mixkit page, kept for licensing reference. */
+  /** Stock footage page, kept for licensing reference. */
   source?: string;
 };
 
@@ -24,7 +23,7 @@ type ClipConfig = {
   id: string;
   file: string;
   label: string;
-  /** Fallback when the file isn't in /public/videos. Local-only clips are skipped without one. */
+  /** Fallback when the file isn't in /public/videos. Leave out for clips committed to the repo. */
   remote?: string;
   remotePoster?: string;
   source?: string;
@@ -32,18 +31,16 @@ type ClipConfig = {
 
 export const HERO_CLIPS: ClipConfig[] = [
   {
-    // Product film for the SS27 pieces, rendered from the tech-pack garments (public/videos/hero-new.mp4).
-    id: "ss27",
-    file: "hero-new",
-    label: "New — Nest Bra Tank & Soar Flare Leggings",
+    // Mixkit clip 44426: logo composited on the clothes and box, studio photo behind her.
+    id: "lunge",
+    file: "hero-lunge",
+    label: "Strong — dumbbell lunges",
   },
   {
-    id: "flow",
-    file: "hero-1",
-    label: "Flow — morning yoga",
-    remote: "https://assets.mixkit.co/videos/892/892-720.mp4",
-    remotePoster: "https://assets.mixkit.co/videos/892/892-thumb-720-0.jpg",
-    source: "https://mixkit.co/free-stock-video/upward-and-downward-facing-dog-892/",
+    id: "jog",
+    file: "hero-jog",
+    label: "Run — morning jog",
+    source: "https://coverr.co/videos/urban-runner-in-a-modern-cityscape",
   },
   {
     id: "rise",
@@ -66,19 +63,15 @@ export const HERO_CLIPS: ClipConfig[] = [
 const publicFile = (name: string) => existsSync(path.join(process.cwd(), "public", "videos", name));
 
 export function getHeroClips(): HeroClip[] {
-  return HERO_CLIPS.flatMap((clip) => {
-    const hasVideo = publicFile(`${clip.file}.mp4`);
-    const hasPoster = publicFile(`${clip.file}.jpg`);
-    const src = hasVideo ? `/videos/${clip.file}.mp4` : clip.remote;
-    if (!src) return [];
-    return [
-      {
-        id: clip.id,
-        label: clip.label,
-        source: clip.source,
-        src,
-        poster: hasPoster ? `/videos/${clip.file}.jpg` : clip.remotePoster,
-      },
-    ];
+  return HERO_CLIPS.map((clip) => {
+    // The deployed Worker has no /public folder on disk, so committed clips must not depend on a file check.
+    const local = !clip.remote;
+    return {
+      id: clip.id,
+      label: clip.label,
+      source: clip.source,
+      src: local || publicFile(`${clip.file}.mp4`) ? `/videos/${clip.file}.mp4` : clip.remote!,
+      poster: local || publicFile(`${clip.file}.jpg`) ? `/videos/${clip.file}.jpg` : clip.remotePoster,
+    };
   });
 }

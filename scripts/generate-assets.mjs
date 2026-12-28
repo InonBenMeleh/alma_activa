@@ -2,7 +2,7 @@
 // Generates the brand assets from code:
 //   npm run assets
 // Outputs (all committed to git):
-//   public/brand/*                                              mark, logotype, PWA icons
+//   public/brand/*                                              logo.png, mark, logotype, PWA icons
 //   src/app/icon.svg, apple-icon.png, favicon.ico                  favicons (Next.js file conventions)
 //   public/og.jpg                                                  default social share image (uses product shots)
 //   src/components/brand/paths.ts                               path data for the <Logo/> component
@@ -16,7 +16,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { logotype, markPath } from './brand/geometry.mjs';
+import { MARK_BOUNDS, logotype, markPath } from './brand/geometry.mjs';
 
 const VECTOR_ONLY = process.argv.includes('--vector');
 const sharp = VECTOR_ONLY ? null : (await import(process.env.SHARP_PATH ?? 'sharp')).default;
@@ -26,11 +26,18 @@ const out = (...p) => path.join(root, ...p);
 const INK = '#141414';
 const PAPER = '#F2F1EC';
 
-function markSvg({ fill = INK, weight = 1, size = 100, bg = null, inset = 0 } = {}) {
+function markSvg({ fill = INK, size = 100, bg = null, inset = 0 } = {}) {
   const s = (100 - inset * 2) / 100;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">${
     bg ? `<rect width="100" height="100" fill="${bg}"/>` : ''
-  }<path transform="translate(${inset} ${inset}) scale(${s})" d="${markPath({ weight })}" fill="${fill}"/></svg>`;
+  }<path transform="translate(${inset} ${inset}) scale(${s})" d="${markPath()}" fill="${fill}"/></svg>`;
+}
+
+/** The mark cropped to its own proportions with a little breathing room, `width` px wide. */
+function logoSvg({ fill = INK, width = 2048, pad = 3 } = {}) {
+  const { x, y, w, h } = MARK_BOUNDS;
+  const box = [x - pad, y - pad, w + pad * 2, h + pad * 2];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round((width * box[3]) / box[2])}" viewBox="${box.join(' ')}"><path d="${markPath()}" fill="${fill}"/></svg>`;
 }
 
 async function png(svg, file, size) {
@@ -74,9 +81,7 @@ async function brand() {
   // Favicon (SVG, adapts to dark browser chrome)
   await writeFile(
     out('src/app/icon.svg'),
-    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 100 100"><style>path{fill:${INK}}@media (prefers-color-scheme:dark){path{fill:${PAPER}}}</style><path d="${markPath({
-      weight: 1.3,
-    })}"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 100 100"><style>path{fill:${INK}}@media (prefers-color-scheme:dark){path{fill:${PAPER}}}</style><path d="${markPath()}"/></svg>`,
   );
 
   // Path data for React components
@@ -94,26 +99,27 @@ async function brand() {
     return;
   }
 
-  // favicon.ico (16/32/48) — bold mark, transparent background
+  // The logo as a large transparent PNG
+  await sharp(Buffer.from(logoSvg())).png({ compressionLevel: 9 }).toFile(out('public/brand/logo.png'));
+
+  // favicon.ico (16/32/48) — transparent background
   const icoPngs = [];
   for (const size of [16, 32, 48]) {
-    const data = await sharp(Buffer.from(markSvg({ weight: 1.6, inset: 3 }))).resize(size, size).png().toBuffer();
+    const data = await sharp(Buffer.from(markSvg())).resize(size, size).png().toBuffer();
     icoPngs.push({ size, data });
   }
   await writeFile(out('src/app/favicon.ico'), ico(icoPngs));
 
   // App icons: paper mark on ink
   const appIcon = (inset) =>
-    `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100"><rect width="100" height="100" fill="${INK}"/><path transform="translate(${inset} ${inset}) scale(${(100 - inset * 2) / 100})" d="${markPath({
-      weight: 1.15,
-    })}" fill="${PAPER}"/></svg>`;
-  await png(appIcon(22), out('src/app/apple-icon.png'), 180);
-  await png(appIcon(22), out('public/brand/icon-192.png'), 192);
-  await png(appIcon(22), out('public/brand/icon-512.png'), 512);
-  await png(appIcon(30), out('public/brand/icon-maskable-512.png'), 512);
+    `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100"><rect width="100" height="100" fill="${INK}"/><path transform="translate(${inset} ${inset}) scale(${(100 - inset * 2) / 100})" d="${markPath()}" fill="${PAPER}"/></svg>`;
+  await png(appIcon(15), out('src/app/apple-icon.png'), 180);
+  await png(appIcon(15), out('public/brand/icon-192.png'), 192);
+  await png(appIcon(15), out('public/brand/icon-512.png'), 512);
+  await png(appIcon(22), out('public/brand/icon-maskable-512.png'), 512);
 
   // Organization logo for structured data (square, ≥112px)
-  await png(markSvg({ bg: '#FFFFFF', inset: 14, weight: 1.1 }), out('public/brand/logo-512.png'), 512);
+  await png(markSvg({ bg: '#FFFFFF', inset: 10 }), out('public/brand/logo-512.png'), 512);
 
   // Open Graph image 1200×630: logotype + three product shots (keep these files in public/products)
   const tiles = [
