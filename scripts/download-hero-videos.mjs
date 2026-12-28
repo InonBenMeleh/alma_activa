@@ -13,7 +13,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'public', 'videos');
 
 const CLIPS = [
-  { file: 'hero-2', id: 40246 },
   { file: 'hero-3', id: 48566 },
 ];
 
@@ -32,4 +31,4 @@ for (const clip of CLIPS) {
   console.log('done');
 }
 console.log('\nSaved to public/videos. Restart `npm run dev` to use them.');
-console.log('Tip: trim to exactly 10 s with  ffmpeg -i hero-2.mp4 -t 10 -an -c:v libx264 -crf 24 -movflags +faststart hero-2.trim.mp4');
+console.log('Tip: trim to exactly 10 s with  ffmpeg -i hero-3.mp4 -t 10 -an -c:v libx264 -crf 24 -movflags +faststart hero-3.trim.mp4');

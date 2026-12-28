@@ -98,12 +98,12 @@ After launch, verify the domain in **Google Search Console**, submit `/sitemap.x
 | Products, prices, copy, sizes, size charts | `src/lib/catalog.ts` |
 | Product images | `public/products/<slug>/<color>.jpg` (+ `-detail.jpg`), rendered from the tech packs. Swap in photos with the same names. |
 | Product videos | `public/products/<slug>/video.mp4` + `video.jpg` poster (set `hasVideo` in the catalog). |
-| Hero videos | `public/videos/hero-lunge.mp4`, `hero-jog.mp4`, `hero-2.mp4`, `hero-3.mp4` (see `public/videos/README.md`) |
+| Hero videos | `public/videos/hero-lunge.mp4`, `hero-run.mp4`, `hero-3.mp4` (see `public/videos/README.md`) |
 | Logo, favicons, share image | `scripts/brand/geometry.mjs` → `npm run assets` |
 | Colors, spacing, radius | CSS variables at the top of `src/app/globals.css` |
 | Shipping rules | `src/lib/money.ts` |
 
-The first two hero clips (lunges, jogging) are edited stock footage kept in `public/videos`; the other two stream from Mixkit (commercial use allowed). Run `npm run videos:download` to host those yourself, and replace them all with your own footage before launch.
+The first two hero clips (lunges, running) are edited Mixkit footage kept in `public/videos`; the third streams from Mixkit (commercial use allowed). Run `npm run videos:download` to host it yourself, and replace them all with your own footage before launch.
 
 ## Project structure
 

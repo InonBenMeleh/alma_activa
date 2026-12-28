@@ -5,9 +5,9 @@ import path from "node:path";
 /**
  * Hero "story" clips — each plays for up to 10 seconds, then the next one starts.
  *
- * Mock footage: free Mixkit and Coverr clips (both licences allow commercial use).
+ * Mock footage: free Mixkit clips (Mixkit Stock Video Free License — commercial use OK).
  * Clips without a `remote` are committed to /public/videos (MP4 + JPG poster) and always used.
- * For the others, `npm run videos:download` saves local copies, used when the files are found.
+ * For the rest, `npm run videos:download` saves local copies, used when the files are found.
  */
 
 export type HeroClip = {
@@ -31,24 +31,17 @@ type ClipConfig = {
 
 export const HERO_CLIPS: ClipConfig[] = [
   {
-    // Mixkit clip 44426: logo composited on the clothes and box, studio photo behind her.
+    // Mixkit clip 44426: figure slimmed, logo composited on the clothes and box, studio photo behind her.
     id: "lunge",
     file: "hero-lunge",
     label: "Strong — dumbbell lunges",
   },
   {
-    id: "jog",
-    file: "hero-jog",
-    label: "Run — morning jog",
-    source: "https://coverr.co/videos/urban-runner-in-a-modern-cityscape",
-  },
-  {
-    id: "rise",
-    file: "hero-2",
-    label: "Rise — box jumps",
-    remote: "https://assets.mixkit.co/videos/40246/40246-720.mp4",
-    remotePoster: "https://assets.mixkit.co/videos/40246/40246-thumb-720-0.jpg",
-    source: "https://mixkit.co/free-stock-video/young-fitness-woman-jumping-a-box-in-her-workout-40246/",
+    // Three Mixkit takes of the same runner (52139, 52122, 52133) cut together and sped up 1.25x; logo and black jacket graded in.
+    id: "run",
+    file: "hero-run",
+    label: "Run — full stride",
+    source: "https://mixkit.co/free-stock-video/a-young-woman-jogging-in-the-early-morning-at-the-52139/",
   },
   {
     id: "stretch",
