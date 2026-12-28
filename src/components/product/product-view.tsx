@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { CheckIcon, ReturnIcon, TruckIcon } from "@/components/ui/icons";
 import { showToast } from "@/components/ui/toast";
 import { cartStore } from "@/lib/cart";
@@ -13,7 +13,7 @@ import { SizePicker } from "./size-picker";
 import styles from "./product-view.module.css";
 
 export function ProductView({ product }: { product: Product }) {
-  // Deep links like /products/flow-leggings?color=blue open on that colour.
+  // Deep links like /products/flight-leggings?color=blue open on that colour.
   const urlColor = useUrlParam("color");
   const linkedColor = isColorId(urlColor) && product.colors.some((c) => c.id === urlColor) ? urlColor : null;
   const [picked, setPicked] = useState<ColorId | null>(null);
@@ -127,7 +127,7 @@ export function ProductView({ product }: { product: Product }) {
               <summary>Size chart</summary>
               <div className={styles.chartWrap}>
                 <table className={styles.chart}>
-                  <caption>Garment measurements in cm</caption>
+                  <caption>Garment measurements in cm · style {product.styleNo}</caption>
                   <thead>
                     <tr>
                       <th scope="col">Measurement</th>
@@ -139,13 +139,22 @@ export function ProductView({ product }: { product: Product }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {product.sizeChart.map((row) => (
-                      <tr key={row.label}>
-                        <th scope="row">{row.label}</th>
-                        {product.sizes.map((s) => (
-                          <td key={s}>{row.values[s] ?? "—"}</td>
-                        ))}
-                      </tr>
+                    {product.sizeChart.map((row, i, rows) => (
+                      <Fragment key={`${row.group ?? ""}-${row.label}`}>
+                        {row.group && row.group !== rows[i - 1]?.group ? (
+                          <tr className={styles.chartGroup}>
+                            <th scope="rowgroup" colSpan={product.sizes.length + 1}>
+                              {row.group}
+                            </th>
+                          </tr>
+                        ) : null}
+                        <tr>
+                          <th scope="row">{row.label}</th>
+                          {product.sizes.map((s) => (
+                            <td key={s}>{row.values[s] ?? "—"}</td>
+                          ))}
+                        </tr>
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>

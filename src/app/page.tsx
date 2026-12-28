@@ -33,7 +33,6 @@ export default function HomePage() {
     <>
       <HeroStories clips={clips}>
         <div className={heroCopy.copy}>
-          <p className={heroCopy.kicker}>New · Nest Bra Tank &amp; Soar Flare Leggings</p>
           <h1 className={heroCopy.title}>Move like water.</h1>
           <p className={heroCopy.lede}>Second-skin women&apos;s activewear made for flow, sweat and everything in between.</p>
           <div className={heroCopy.ctas}>
@@ -53,7 +52,7 @@ export default function HomePage() {
             <div>
               <p className="eyebrow">The collection</p>
               <h2 id="collection-title" className="section-title">
-                Five pieces, made to move.
+                Ten pieces, made to move.
               </h2>
             </div>
             <Link href="/shop" className={`link-arrow ${styles.headLink}`}>

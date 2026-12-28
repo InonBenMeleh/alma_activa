@@ -29,7 +29,7 @@ export function ColorSwatches({ colors, value, onChange, size = "lg", label = "C
               onChange={() => onChange(color.id)}
               className={styles.input}
             />
-            <span className={styles.dot} style={{ backgroundColor: color.hex }} data-light={color.id === "white" || undefined} />
+            <span className={styles.dot} style={{ backgroundColor: color.hex }} />
             <span className="visually-hidden">{color.name}</span>
           </label>
         );

@@ -3,8 +3,7 @@
 A mobile-first, light and minimal online store for women's activewear, built with **Next.js 16 (App Router) + React 19**, **Stripe Checkout**, **Google sign-in** and **PostgreSQL**. Ready to deploy on **Vercel**.
 
 - **Home**: story-style hero of 10-second clips (swipe/tap to skip, auto-advances), then the full collection.
-- **SS27 pieces (from the tech packs)**: Nest Bra Tank (tank with built-in bra, SS27-0007) and Soar Flare Leggings (SS27-0001), sizes S–L, in black, brown, green and stone blue, ₪250 each. Each has a size chart from its spec sheet and a looping product video.
-- **Launch pieces**: Wave Sports Bra, Flow High-Rise Leggings, Tide Biker Shorts in black, blue and white. Every garment has the Alma Activa bird-on-a-branch mark printed on it.
+- **10 SS27 pieces, all from the Itzak Melech tech packs** (SS27-0001 … 0010), sizes S–L, in black, brown, green and blue (Pantone 19-4201 / 19-0914 / 17-0112 / 16-4114): Nest Bra Tank, Wren Sports Bra, Plume Layered Sports Bra, Drift Hooded Jacket, Flight Leggings, Glide Bonded Leggings, Soar Flare Leggings, Flight 5-Inch Shorts, Glide 3-Inch Shorts and Drift Tracksuit Pants. Each has the full spec-sheet size chart, its construction details, product shots rendered from the tech-pack colourway flats with the bird logo, and a looping video of a figure wearing it.
 - **Product page**: color swatches (shareable `?color=blue` links), size picker, add to bag, details.
 - **Bag tab**: bottom tab bar on phones (Home · Shop · Bag · Account). The bag is saved on the device and synced across tabs.
 - **Checkout**: Stripe Checkout in ₪ (cards, Apple Pay, Google Pay, Link). Prices always come from the server.
@@ -130,11 +129,11 @@ After launch, verify the domain in **Google Search Console**, submit `/sitemap.x
 
 | What | Where |
 | --- | --- |
-| Products, prices, copy, sizes | `src/lib/catalog.ts` |
-| Product images | `public/products/<slug>/<color>.jpg` (+ `-detail.jpg`). Swap in photos with the same names. |
+| Products, prices, copy, sizes, size charts | `src/lib/catalog.ts` |
+| Product images | `public/products/<slug>/<color>.jpg` (+ `-detail.jpg`), rendered from the tech packs. Swap in photos with the same names. |
 | Product videos | `public/products/<slug>/video.mp4` + `video.jpg` poster (set `hasVideo` in the catalog). |
 | Hero videos | `public/videos/hero-1.mp4 … hero-3.mp4` (see `public/videos/README.md`) |
-| Logo, favicons, share image, illustrations | `scripts/brand/*` → `npm run assets` |
+| Logo, favicons, share image | `scripts/brand/geometry.mjs` → `npm run assets` |
 | Colors, spacing, radius | CSS variables at the top of `src/app/globals.css` |
 | Shipping rules | `src/lib/money.ts` |
 
@@ -169,5 +168,5 @@ sql/schema.sql            plain SQL version of the schema
 | `npm run dev` / `build` / `start` | Develop / production build / serve |
 | `npm run lint` · `npm run typecheck` | ESLint · TypeScript |
 | `npm run db:push` · `db:generate` · `db:migrate` · `db:studio` | Database |
-| `npm run assets` | Regenerate logo, icons, share image and product illustrations |
+| `npm run assets` | Regenerate logo, icons and share image |
 | `npm run videos:download` | Self-host the mock hero clips |

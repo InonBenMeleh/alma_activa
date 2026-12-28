@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "alma-activa",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "alma-activa" }],
+  "routes": [
+    { "pattern": "almaactiva.com", "custom_domain": true },
+    { "pattern": "www.almaactiva.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+  // Optional, recommended for Postgres: create a Hyperdrive config pointing at your database
+  // (`wrangler hyperdrive create alma-activa-db --connection-string=...`) and uncomment:
+  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<HYPERDRIVE_ID>" }]
+}

@@ -6,9 +6,9 @@ import styles from "./site-header.module.css";
 
 const NAV = [
   { href: "/shop", label: "Shop all" },
-  { href: "/products/wave-sports-bra", label: "Sports bra" },
-  { href: "/products/flow-leggings", label: "Leggings" },
-  { href: "/products/tide-biker-shorts", label: "Biker shorts" },
+  { href: "/shop?type=tops", label: "Tops & bras" },
+  { href: "/shop?type=leggings", label: "Leggings" },
+  { href: "/shop?type=bottoms", label: "Shorts & pants" },
 ];
 
 export function SiteHeader() {

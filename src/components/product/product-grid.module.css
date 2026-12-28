@@ -20,6 +20,10 @@
   scrollbar-width: none;
 }
 
+.filtersTight {
+  margin-bottom: 10px;
+}
+
 .filters::-webkit-scrollbar {
   display: none;
 }

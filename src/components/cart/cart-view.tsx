@@ -33,7 +33,7 @@ export function CartView() {
           <BagIcon size={28} />
         </span>
         <h2>Your bag is empty</h2>
-        <p className="muted">Five pieces, six colors — find your set.</p>
+        <p className="muted">Ten pieces, four colors — find your set.</p>
         <Link href="/shop" className="btn btn-primary">
           Shop the collection
         </Link>

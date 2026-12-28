@@ -1,74 +1,30 @@
 #!/usr/bin/env node
-// Generates every brand + product image from code:
+// Generates the brand assets from code:
 //   npm run assets
 // Outputs (all committed to git):
-//   public/products/<slug>/<color>.jpg + <color>-detail.jpg   product shots (logo printed on the garment)
 //   public/brand/*                                              mark, logotype, PWA icons
 //   src/app/icon.svg, apple-icon.png, favicon.ico                  favicons (Next.js file conventions)
-//   public/og.jpg                                                  default social share image
+//   public/og.jpg                                                  default social share image (uses product shots)
 //   src/components/brand/paths.ts                               path data for the <Logo/> component
 //
+// Product shots and videos in public/products/<slug>/ are rendered from the SS27 tech packs and
+// committed as files — replace them with photography using the same names.
+//
 // Requires `sharp` (installed as a devDependency). Set SHARP_PATH to use a different build.
-// `node scripts/generate-assets.mjs --vector` writes only the SVG/TS outputs (no sharp needed);
-// `--only=<slug>,<slug>` re-renders just those products.
+// `node scripts/generate-assets.mjs --vector` writes only the SVG/TS outputs (no sharp needed).
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { logotype, markPath } from './brand/geometry.mjs';
-import { garmentSvg, logoCanvasPosition } from './brand/garments.mjs';
 
 const VECTOR_ONLY = process.argv.includes('--vector');
-// `--only=slug-a,slug-b` renders just those products (and skips the brand assets).
-const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 const sharp = VECTOR_ONLY ? null : (await import(process.env.SHARP_PATH ?? 'sharp')).default;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = (...p) => path.join(root, ...p);
 
 const INK = '#141414';
 const PAPER = '#F2F1EC';
-
-// Keep in sync with src/lib/catalog.ts
-const LAUNCH_COLORS = ['black', 'blue', 'white'];
-const SS27_COLORS = ['black', 'brown', 'green', 'stone'];
-const PRODUCTS = [
-  { slug: 'wave-sports-bra', kind: 'sports-bra', colors: LAUNCH_COLORS },
-  { slug: 'flow-leggings', kind: 'leggings', colors: LAUNCH_COLORS },
-  { slug: 'tide-biker-shorts', kind: 'biker-shorts', colors: LAUNCH_COLORS },
-  { slug: 'nest-bra-tank', kind: 'tank', colors: SS27_COLORS },
-  { slug: 'soar-flare-leggings', kind: 'flare-leggings', colors: SS27_COLORS },
-];
-
-async function writeJpeg(svg, file, { width, height, extract } = {}) {
-  let img = sharp(Buffer.from(svg));
-  if (extract) img = img.extract(extract);
-  if (width && height) img = img.resize(width, height);
-  await img.jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(file);
-}
-
-async function products() {
-  for (const { slug, kind, colors } of PRODUCTS.filter((p) => !ONLY || ONLY.includes(p.slug))) {
-    await mkdir(out('public/products', slug), { recursive: true });
-    for (const color of colors) {
-      // Main shot 1200×1500
-      await writeJpeg(garmentSvg(kind, color, { width: 1200, height: 1500 }), out('public/products', slug, `${color}.jpg`));
-
-      // Detail shot: render big, crop a 4:5 window around the printed logo
-      const scale = 5; // 4000×5000 render
-      const pos = logoCanvasPosition(kind);
-      const cropW = 300;
-      const cropH = 375;
-      const left = Math.round(Math.min(Math.max(pos.x - cropW / 2, 0), 800 - cropW) * scale);
-      const top = Math.round(Math.min(Math.max(pos.y - cropH / 2, 0), 1000 - cropH) * scale);
-      await writeJpeg(garmentSvg(kind, color, { width: 800 * scale, height: 1000 * scale }), out('public/products', slug, `${color}-detail.jpg`), {
-        extract: { left, top, width: cropW * scale, height: cropH * scale },
-        width: 1200,
-        height: 1500,
-      });
-      console.log(`✓ products/${slug}/${color}`);
-    }
-  }
-}
 
 function markSvg({ fill = INK, weight = 1, size = 100, bg = null, inset = 0 } = {}) {
   const s = (100 - inset * 2) / 100;
@@ -159,36 +115,34 @@ async function brand() {
   // Organization logo for structured data (square, ≥112px)
   await png(markSvg({ bg: '#FFFFFF', inset: 14, weight: 1.1 }), out('public/brand/logo-512.png'), 512);
 
-  // Open Graph image 1200×630: logotype + the three pieces
+  // Open Graph image 1200×630: logotype + three product shots (keep these files in public/products)
   const tiles = [
-    ['sports-bra', 'black'],
-    ['leggings', 'blue'],
-    ['biker-shorts', 'white'],
+    ['nest-bra-tank', 'black'],
+    ['flight-leggings', 'brown'],
+    ['drift-hooded-jacket', 'green'],
   ];
   const tileW = 270;
   const tileH = 338;
   const gap = 26;
   const startX = (1200 - (tileW * 3 + gap * 2)) / 2;
-  const nested = tiles
-    .map(([kind, color], i) =>
-      garmentSvg(kind, color).replace(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">',
-        `<svg x="${startX + i * (tileW + gap)}" y="236" width="${tileW}" height="${tileH}" viewBox="0 0 800 1000">`,
-      ),
-    )
-    .join('');
+  const images = await Promise.all(
+    tiles.map(async ([slug, color], i) => {
+      const data = (await readFile(out('public/products', slug, `${color}.jpg`))).toString('base64');
+      const x = startX + i * (tileW + gap);
+      return `<clipPath id="t${i}"><rect x="${x}" y="236" width="${tileW}" height="${tileH}" rx="18"/></clipPath><image href="data:image/jpeg;base64,${data}" x="${x}" y="236" width="${tileW}" height="${tileH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#t${i})"/>`;
+    }),
+  );
   const logoH = 72;
   const logoW = (L.width * logoH) / L.height;
   const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <rect width="1200" height="630" fill="#FAFAF7"/>
     <g transform="translate(${(1200 - logoW) / 2} 96) scale(${logoH / L.height})"><path d="${L.d}" fill="${INK}"/></g>
-    ${nested}
+    ${images.join('')}
   </svg>`;
   await sharp(Buffer.from(og)).jpeg({ quality: 90, chromaSubsampling: '4:4:4', mozjpeg: true }).toFile(out('public/og.jpg'));
 
   console.log('✓ brand assets');
 }
 
-if (!ONLY) await brand();
-if (!VECTOR_ONLY) await products();
+await brand();
 console.log('All assets generated.');

@@ -275,3 +275,13 @@
 .chart thead th {
   font-weight: 600;
 }
+
+.chart .chartGroup th {
+  padding-top: 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
