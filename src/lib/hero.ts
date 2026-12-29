@@ -31,17 +31,18 @@ type ClipConfig = {
 
 export const HERO_CLIPS: ClipConfig[] = [
   {
-    // Mixkit clip 44426: figure slimmed, logo composited on the clothes and box, studio photo behind her.
+    // Mixkit clip 52110: hair and skin graded blonde and tanned, black set, logo on the leggings, 3D-rendered studio behind her.
     id: "lunge",
     file: "hero-lunge",
     label: "Strong — dumbbell lunges",
+    source: "https://mixkit.co/free-stock-video/a-young-woman-clad-in-black-workout-attire-exercise-at-52110/",
   },
   {
-    // Three Mixkit takes of the same runner (52139, 52122, 52133) cut together and sped up 1.25x; logo and black jacket graded in.
+    // Mixkit clip 587, a wide shot on a running track: hair and skin graded blonde and tanned, top graded black, logo on the chest.
     id: "run",
     file: "hero-run",
     label: "Run — full stride",
-    source: "https://mixkit.co/free-stock-video/a-young-woman-jogging-in-the-early-morning-at-the-52139/",
+    source: "https://mixkit.co/free-stock-video/front-view-of-a-woman-running-587/",
   },
   {
     id: "stretch",
