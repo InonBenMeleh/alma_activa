@@ -6,9 +6,6 @@ import styles from "./site-header.module.css";
 
 const NAV = [
   { href: "/shop", label: "Shop all" },
-  { href: "/shop?type=tops", label: "Tops & bras" },
-  { href: "/shop?type=leggings", label: "Leggings" },
-  { href: "/shop?type=bottoms", label: "Shorts & pants" },
 ];
 
 export function SiteHeader() {
