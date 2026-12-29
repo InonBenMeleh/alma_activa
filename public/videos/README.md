@@ -2,8 +2,8 @@
 
 The home page hero plays short clips as "stories": each runs for up to 10 seconds, then the next starts.
 
-- `hero-lunge.mp4` (+ `.jpg`): dumbbell lunges in the Wren bra, Glide 3-inch shorts and light shoes. Mixkit footage, with the outfit edited on and a 3D-rendered studio added.
-- `hero-run.mp4` (+ `.jpg`): a wide shot of a run through a park in a Drift-style hooded jacket and black leggings. Coverr footage, with the jacket and logo drawn on.
+- `hero-lunge.mp4` (+ `.jpg`): bodyweight lunges in a black sports bra and leggings. Real Mixkit footage, regraded, with the logo added on the wall.
+- `hero-run.mp4` (+ `.jpg`): a run in a black sports bra and short bike shorts, shown as three panels. Real Mixkit footage; phones see the centre panel.
 - `npm run videos:download` saves the third clip here (`hero-3.mp4` + `.jpg` poster).
   Without it, the site streams that clip from Mixkit's CDN.
 

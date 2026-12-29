@@ -5,7 +5,7 @@ import path from "node:path";
 /**
  * Hero "story" clips — each plays for up to 10 seconds, then the next one starts.
  *
- * Mock footage: free Mixkit clips (Mixkit Stock Video Free License — commercial use OK) and one free Coverr clip (Coverr license).
+ * Mock footage: free Mixkit clips (Mixkit Stock Video Free License — commercial use OK).
  * Clips without a `remote` are committed to /public/videos (MP4 + JPG poster) and always used.
  * For the rest, `npm run videos:download` saves local copies, used when the files are found.
  */
@@ -31,18 +31,19 @@ type ClipConfig = {
 
 export const HERO_CLIPS: ClipConfig[] = [
   {
-    // Mixkit clip 52110: hair and skin graded blonde and tanned, edited into the Wren bra, Glide 3-inch shorts and light shoes, 3D-rendered studio behind her.
+    // Mixkit clip 52112: real footage of bodyweight lunges, regraded and reframed. Floor tape toned down, wall logo added.
     id: "lunge",
     file: "hero-lunge",
-    label: "Strong — dumbbell lunges",
-    source: "https://mixkit.co/free-stock-video/a-young-woman-clad-in-black-workout-attire-exercise-at-52110/",
+    label: "Strong — bodyweight lunges",
+    source: "https://mixkit.co/free-stock-video/a-young-woman-clad-in-snugly-black-sportswear-doing-lunges-52112/",
   },
   {
-    // Coverr clip 8792, a wide shot on a park path, mirrored: Drift-style jacket drawn on, leggings graded black. Her hair is the original colour.
+    // Mixkit clip 40776, a portrait clip of a run in a black bra and short bike shorts, laid out as three panels.
+    // The centre panel shows the full body and is what phones see. Lettering on the bra band is removed.
     id: "run",
     file: "hero-run",
     label: "Run — full stride",
-    source: "https://coverr.co/videos/jogging-through-the-park-wzgxn5knlm",
+    source: "https://mixkit.co/free-stock-video/young-woman-jogging-head-on-outdoors-40776/",
   },
   {
     id: "stretch",
