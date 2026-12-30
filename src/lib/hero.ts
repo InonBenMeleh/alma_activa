@@ -43,8 +43,9 @@ export const HERO_CLIPS: ClipConfig[] = [
     source: "https://mixkit.co/free-stock-video/a-young-woman-clad-in-snugly-black-sportswear-doing-lunges-52112/",
   },
   {
-    // Mixkit clip 40843: real footage of a run on a bridge, seen from behind. The bra and shorts are recoloured to the
-    // product blue (#809CA7) with our icon, the hair is lightened, the skin toned warmer and the figure slimmed a little.
+    // Mixkit clip 40843: real footage of a run on a bridge, seen from behind, played at real speed (the stock clip is
+    // slowed down). The bra and shorts are recoloured to the product blue (#809CA7) with a small icon, the bra back is
+    // made a cross-back, the hair is lightened to blonde, the skin toned warmer and the figure slimmed a little.
     id: "run",
     file: "hero-run",
     label: "Run — full stride",
