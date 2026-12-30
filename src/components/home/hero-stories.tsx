@@ -134,7 +134,12 @@ export function HeroStories({ clips, children }: Props) {
   }, [index, playing, failed, go, count]);
 
   return (
-    <section ref={rootRef} className={styles.hero} aria-label="Alma Activa in motion">
+    <section
+      ref={rootRef}
+      className={styles.hero}
+      data-tone={clips[index]?.tone ?? "dark"}
+      aria-label="Alma Activa in motion"
+    >
       <div className={styles.media} aria-hidden="true">
         <div className={styles.fallback} />
         {clips.map((clip, i) => (
@@ -155,6 +160,7 @@ export function HeroStories({ clips, children }: Props) {
         ))}
       </div>
       <div className={styles.shade} />
+      <div className={`${styles.shade} ${styles.shadeLight}`} />
 
       {count > 1 ? (
         <div className={styles.bars}>

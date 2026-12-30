@@ -37,13 +37,13 @@
 }
 
 .ghost {
-  color: #fff;
-  border-color: rgb(255 255 255 / 0.55);
+  color: var(--hero-fg, #fff);
+  border-color: rgb(var(--hero-fg-rgb, 255 255 255) / 0.55);
   background: transparent;
 }
 
 .ghost:hover {
-  border-color: #fff;
+  border-color: var(--hero-fg, #fff);
 }
 
 @media (min-width: 900px) {

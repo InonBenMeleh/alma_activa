@@ -6,6 +6,20 @@
   min-height: 540px;
   max-height: 940px;
   background: #1c1c1e;
+  --hero-fg: #fff;
+  --hero-fg-rgb: 255 255 255;
+  color: var(--hero-fg);
+  transition: color 0.6s var(--ease);
+}
+
+/* Bright clips: dark text, and a light veil instead of the dark one. */
+.hero[data-tone="light"] {
+  --hero-fg: var(--ink);
+  --hero-fg-rgb: 28 28 30;
+}
+
+.hero[data-tone="light"] .content :global(.btn-light) {
+  background: var(--ink);
   color: #fff;
 }
 
@@ -57,6 +71,28 @@
     rgb(0 0 0 / 0) 42%,
     rgb(0 0 0 / 0.66) 100%
   );
+  transition: opacity 0.9s var(--ease);
+}
+
+.shadeLight {
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(246 244 240 / 0.6) 0%,
+    rgb(246 244 240 / 0) 16%,
+    rgb(246 244 240 / 0) 50%,
+    rgb(246 244 240 / 0.8) 64%,
+    rgb(246 244 240 / 0.9) 74%,
+    rgb(246 244 240 / 0.94) 100%
+  );
+}
+
+.hero[data-tone="light"] .shade {
+  opacity: 0;
+}
+
+.hero[data-tone="light"] .shadeLight {
+  opacity: 1;
 }
 
 /* Story progress */
@@ -84,7 +120,7 @@
   display: block;
   height: 2.5px;
   border-radius: 2px;
-  background: rgb(255 255 255 / 0.35);
+  background: rgb(var(--hero-fg-rgb) / 0.35);
 }
 
 .barFill {
@@ -92,7 +128,7 @@
   height: 2.5px;
   margin-top: -2.5px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--hero-fg);
   transform: scaleX(0);
   transform-origin: left center;
 }
@@ -121,6 +157,10 @@
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
 }
 
+.hero[data-tone="light"] .label {
+  text-shadow: none;
+}
+
 .counter {
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
@@ -134,11 +174,15 @@
   height: 40px;
   flex: none;
   border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.45);
+  border: 1px solid rgb(var(--hero-fg-rgb) / 0.45);
   background: rgb(0 0 0 / 0.18);
-  color: #fff;
+  color: var(--hero-fg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+
+.hero[data-tone="light"] .control {
+  background: rgb(255 255 255 / 0.4);
 }
 
 /* Tap zones (behind the copy) */
@@ -181,6 +225,10 @@
 }
 
 @media (min-width: 900px) {
+  /* The copy sits left of her here, so the bright set needs only a light touch. */
+  .shadeLight {
+    background: linear-gradient(90deg, rgb(246 244 240 / 0.55) 0%, rgb(246 244 240 / 0) 42%);
+  }
   .bars {
     top: 18px;
   }

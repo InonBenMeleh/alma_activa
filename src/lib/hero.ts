@@ -15,6 +15,8 @@ export type HeroClip = {
   src: string;
   poster?: string;
   label: string;
+  /** "light" for bright clips: dark text and no dark veil. Defaults to "dark". */
+  tone?: "light" | "dark";
   /** Stock footage page, kept for licensing reference. */
   source?: string;
 };
@@ -26,24 +28,27 @@ type ClipConfig = {
   /** Fallback when the file isn't in /public/videos. Leave out for clips committed to the repo. */
   remote?: string;
   remotePoster?: string;
+  tone?: HeroClip["tone"];
   source?: string;
 };
 
 export const HERO_CLIPS: ClipConfig[] = [
   {
-    // Mixkit clip 52112: real footage of bodyweight lunges, regraded and reframed. Floor tape toned down, wall logo added.
+    // Mixkit clip 52112: real footage of bodyweight lunges, with her own shadow. The gym behind her is replaced by a
+    // rendered white studio that follows the real camera move. Marks on the shoes are removed.
     id: "lunge",
     file: "hero-lunge",
     label: "Strong — bodyweight lunges",
+    tone: "light",
     source: "https://mixkit.co/free-stock-video/a-young-woman-clad-in-snugly-black-sportswear-doing-lunges-52112/",
   },
   {
-    // Mixkit clip 40776, a portrait clip of a run in a black bra and short bike shorts, laid out as three panels.
-    // The centre panel shows the full body and is what phones see. Lettering on the bra band is removed.
+    // Mixkit clip 40843: real footage of a run on a bridge, seen from behind. The bra and shorts are recoloured to the
+    // product blue (#809CA7) with our icon, the hair is lightened, the skin toned warmer and the figure slimmed a little.
     id: "run",
     file: "hero-run",
     label: "Run — full stride",
-    source: "https://mixkit.co/free-stock-video/young-woman-jogging-head-on-outdoors-40776/",
+    source: "https://mixkit.co/free-stock-video/girl-in-sportswear-jogging-outdoors-40843/",
   },
   {
     id: "stretch",
@@ -64,6 +69,7 @@ export function getHeroClips(): HeroClip[] {
     return {
       id: clip.id,
       label: clip.label,
+      tone: clip.tone,
       source: clip.source,
       src: local || publicFile(`${clip.file}.mp4`) ? `/videos/${clip.file}.mp4` : clip.remote!,
       poster: local || publicFile(`${clip.file}.jpg`) ? `/videos/${clip.file}.jpg` : clip.remotePoster,
